@@ -28,6 +28,7 @@ it('une source en panne garde ses données précédentes, les autres sont actual
 
 it('distingue une panne passagère d’une absence de données', () => {
   expect(isTransient({ error: 'HTTP 429' })).toBe(true)
+  expect(isTransient({ error: 'HTTP 403' })).toBe(true)
   expect(isTransient({ error: 'Délai dépassé' })).toBe(true)
   expect(isTransient({ error: 'Pays absent de cette base' })).toBe(false)
   expect(isTransient({})).toBe(false)

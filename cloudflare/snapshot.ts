@@ -127,9 +127,9 @@ export function mergeDetail(fresh: CountryDetail, known: CountryDetail): Country
   }
 }
 
-/** Panne passagère, à redemander ; « aucune donnée pour ce pays » n'en est pas une. */
+/** Panne passagère, à redemander (le HCR limite le débit par des 403) ; « aucune donnée pour ce pays » n’en est pas une. */
 export const isTransient = ({ error = '' }: Pick<SourceStatus, 'error'>) =>
-  /^(HTTP (429|5)|Délai|Connexion|Réponse)/.test(error)
+  /^(HTTP (403|429|5)|Délai|Connexion|Réponse)/.test(error)
 
 /** Introductions Wikipédia par lots : un appel par pays dépasse le débit accordé à GitHub Actions. */
 async function summarizer(titles: string[]) {
