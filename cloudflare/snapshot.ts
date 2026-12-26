@@ -11,7 +11,7 @@ import { getNews, restore, toRss } from '../server/news.ts'
 import { pack, rangeOf, type PackIndex } from './pack.ts'
 
 const dataUrl = process.env.DATA_URL ?? ''
-const siteUrl = process.env.SITE_URL ?? 'http://localhost/'
+const siteUrl = process.env.SITE_URL || 'http://localhost/'
 
 /** Publication précédente, pour ne perdre ni l'historique ni les fiches quand une source est en panne. */
 async function previous(name: string) {
