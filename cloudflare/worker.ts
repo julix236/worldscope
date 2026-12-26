@@ -31,13 +31,21 @@ async function loadIndex(env: Env, name: Pack) {
   }
 }
 
-async function read(env: Env, name: Pack, key: string) {
+async function find(env: Env, name: Pack, key: string) {
   const index = await loadIndex(env, name)
   const entry = index.entries[key]
-  if (!entry) return null
-  const response = await fetch(env.DATA_URL + index.blob, { headers: { Range: rangeOf(entry) } })
-  if (response.status !== 206) throw new Error(`Fichier ${index.blob} : HTTP ${response.status}`)
+  return entry && { blob: index.blob, entry, etag: `"${index.blob}-${entry[0]}"` }
+}
+
+async function load(env: Env, { blob, entry }: NonNullable<Awaited<ReturnType<typeof find>>>) {
+  const response = await fetch(env.DATA_URL + blob, { headers: { Range: rangeOf(entry) } })
+  if (response.status !== 206) throw new Error(`Fichier ${blob} : HTTP ${response.status}`)
   return response.text()
+}
+
+async function read(env: Env, name: Pack, key: string) {
+  const found = await find(env, name, key)
+  return found ? load(env, found) : null
 }
 
 /** Pays de la liste dont la fiche n'est pas encore publiée ; un code inconnu donne un 404, comme server/api.ts. */
@@ -48,34 +56,46 @@ async function listed(env: Env, iso3: string) {
   return country
 }
 
-const reply = (body: string, maxAge: number, type = JSON_TYPE, status = 200) =>
+const reply = (body: string | null, maxAge: number, type = JSON_TYPE, status = 200, etag?: string) =>
   new Response(body, {
     status,
     headers: {
       'Content-Type': type,
       'Cache-Control': maxAge ? `public, max-age=${maxAge}` : 'no-store',
       'X-Content-Type-Options': 'nosniff',
+      ...(etag && { ETag: etag }),
     },
   })
 
 const fail = (status: number, error: string) => reply(JSON.stringify({ error }), 0, JSON_TYPE, status)
 
+/** Le fichier de données ne change qu'à chaque publication : entre-temps, un 304 évite de renvoyer le corps. */
+async function serve(request: Request, env: Env, key: string, maxAge: number, type = JSON_TYPE) {
+  const found = await find(env, 'live', key)
+  if (!found) return null
+  // Cloudflare préfixe l'ETag de W/ quand il compresse.
+  if (request.headers.get('If-None-Match')?.includes(found.etag)) return reply(null, maxAge, type, 304, found.etag)
+  return reply(await load(env, found), maxAge, type, 200, found.etag)
+}
+
 const emptyFeed = (origin: string) => `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>WorldScope</title><link>${origin}/</link><description>Aucune actualité pour ce filtre.</description></channel></rss>`
 
-async function route(url: URL, env: Env): Promise<Response> {
+async function route(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url)
   const { pathname, searchParams } = url
 
   const live = /^\/api\/(news|hazards|countries|health)$/.exec(pathname)?.[1]
   if (live) {
-    const body = await read(env, 'live', live)
-    return body ? reply(body, live === 'countries' ? 3600 : 120) : fail(503, pending.live)
+    const found = await serve(request, env, live, live === 'countries' ? 3600 : 120)
+    return found ?? fail(503, pending.live)
   }
 
   if (pathname === '/api/feed.xml') {
     const { country = '', category = '' } = parseFilter(searchParams)
-    const feed = await read(env, 'live', `feed|${country}|${category}`)
-    return reply(feed ?? emptyFeed(url.origin), 300, 'application/rss+xml; charset=utf-8')
+    const type = 'application/rss+xml; charset=utf-8'
+    const feed = await serve(request, env, `feed|${country}|${category}`, 300, type)
+    return feed ?? reply(emptyFeed(url.origin), 300, type)
   }
 
   if (pathname === '/api/compare') {
@@ -113,7 +133,7 @@ export default {
       return response
     }
     try {
-      return await route(new URL(request.url), env)
+      return await route(request, env)
     } catch (error) {
       if (error instanceof HttpError) return fail(error.status, error.message)
       console.error(error)

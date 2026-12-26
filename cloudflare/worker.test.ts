@@ -3,7 +3,7 @@ import { pack } from './pack.ts'
 
 const env = { DATA_URL: 'https://data.test/' }
 let files: Record<string, Uint8Array | string>
-let get: (path: string, method?: string) => Promise<Response>
+let get: (path: string, method?: string, headers?: Record<string, string>) => Promise<Response>
 
 const publish = (name: string, entries: Record<string, unknown>) => {
   const { index, blob } = pack(
@@ -26,7 +26,8 @@ beforeEach(async () => {
   })
   vi.resetModules()
   const worker = (await import('./worker.ts')).default
-  get = (path, method = 'GET') => worker.fetch(new Request(`https://site.test${path}`, { method }), env)
+  get = (path, method = 'GET', headers) =>
+    worker.fetch(new Request(`https://site.test${path}`, { method, headers }), env)
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -69,4 +70,14 @@ it('garde l’ancien index si GitHub ne répond plus', async () => {
   vi.useFakeTimers({ now: Date.now() + 120_000, toFake: ['Date'] })
   delete files['live.json']
   expect((await get('/api/countries')).status).toBe(200)
+})
+
+it('répond 304 sans relire les données quand l’ETag correspond', async () => {
+  const first = await get('/api/countries')
+  const tag = first.headers.get('ETag')!
+  const spy = vi.fn(fetch)
+  vi.stubGlobal('fetch', spy)
+  const again = await get('/api/countries', 'GET', { 'If-None-Match': `W/${tag}` })
+  expect(again.status).toBe(304)
+  expect(spy).not.toHaveBeenCalled()
 })

@@ -2,12 +2,10 @@ import { Globe2, Keyboard, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-
 import { useEffect } from 'react'
 import { useApi, useCountries, useNews } from '../api/client'
 import type { HealthPayload } from '../api/types'
-import { organizations } from '../features/law/organizations'
-import { legalDocuments } from '../features/law/legalLibrary'
 import { fold } from '../lib/format'
 import { href, type Page, type Route } from '../lib/router'
 import { useWatch } from '../lib/watch'
-import { navGroups, navItems } from './nav'
+import { lawCounts, navGroups, navItems } from './nav'
 
 type Props = {
   route: Route
@@ -85,8 +83,7 @@ export function Sidebar({ route, collapsed, onToggle, onSearch, onHelp, onNaviga
   const counts: Partial<Record<Page, number>> = {
     actualites: news?.events.length,
     veille: followCount || undefined,
-    organisations: organizations.length,
-    droit: legalDocuments.length,
+    ...lawCounts,
   }
   return (
     <div className="shell-sidebar">

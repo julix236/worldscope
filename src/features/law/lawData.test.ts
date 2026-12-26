@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { places } from '../../../server/geo.ts'
+import { lawCounts } from '../../shell/nav'
 import { legalDocuments, legalMatters } from './legalLibrary'
 import { organizations } from './organizations'
 import {
@@ -294,4 +295,10 @@ it('relie les noms Intl du corpus à ceux des fiches pays', () => {
   expect([...unknown].sort()).toEqual(
     ['Aruba', 'Curaçao', 'Saint-Martin (partie néerlandaise)', 'Niue', 'Îles Cook'].sort(),
   )
+})
+
+describe('menu', () => {
+  it('affiche les effectifs réels', () => {
+    expect(lawCounts).toEqual({ organisations: organizations.length, droit: legalDocuments.length })
+  })
 })

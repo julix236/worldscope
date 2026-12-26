@@ -42,8 +42,12 @@ async function networkFirst(request, cacheName, fallback) {
   try {
     const response = await fetch(request)
     if (response.ok) {
-      cache.put(request, response.clone())
-      if (cacheName === API) trim(API, API_MAX_ENTRIES)
+      const etag = response.headers.get('etag')
+      // Inutile de réécrire plusieurs Mo sur le disque quand rien n'a changé.
+      if (!etag || (await cache.match(request))?.headers.get('etag') !== etag) {
+        cache.put(request, response.clone())
+        if (cacheName === API) trim(API, API_MAX_ENTRIES)
+      }
     }
     return response
   } catch {

@@ -1,7 +1,5 @@
 import { createElement, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useCountries, useNews } from './api/client'
-import { legalDocuments } from './features/law/legalLibrary'
-import { organizations } from './features/law/organizations'
 import { useRoute, type Route } from './lib/router'
 import { useStored } from './lib/storage'
 import { lazyPage, resetPage } from './shell/lazyPages'
@@ -31,14 +29,26 @@ function useDocumentTitle({ page, id }: Route) {
       ? countries?.find((country) => country.iso3 === id)?.name
       : page === 'actualites'
         ? news?.events.find((event) => event.id === id)?.title
-        : page === 'organisations'
-          ? organizations.find((org) => org.id === id)?.name
-          : page === 'droit'
-            ? legalDocuments.find((doc) => doc.id === id)?.title
-            : undefined)
+        : undefined)
   useEffect(() => {
-    document.title = `${detail || navItems[page].label} · WorldScope`
-  }, [page, detail])
+    const show = (title?: string) => (document.title = `${title || navItems[page].label} · WorldScope`)
+    show(detail)
+    // Import à la demande : ces textes ne doivent pas peser sur le premier chargement.
+    const title =
+      id &&
+      (page === 'organisations'
+        ? import('./features/law/organizations').then((m) => m.organizations.find((org) => org.id === id)?.name)
+        : page === 'droit'
+          ? import('./features/law/legalLibrary').then((m) => m.legalDocuments.find((doc) => doc.id === id)?.title)
+          : undefined)
+    if (!title) return
+    let stale = false
+    void title.then(
+      (value) => void (stale || show(value)),
+      () => {},
+    )
+    return () => void (stale = true)
+  }, [page, id, detail])
 }
 
 function App() {

@@ -202,6 +202,12 @@ export function clusterEvents(events: NewsEvent[], nowMs = Date.now()): EventClu
   return clusters.sort((a, b) => b.sourceCount - a.sourceCount || b.count - a.count)
 }
 
+export const sameList = <T>(a: T[], b: T[], same: (x: T, y: T) => boolean = Object.is) =>
+  a.length === b.length && a.every((item, index) => same(item, b[index]))
+
+export const sameCluster = (a: EventCluster, b: EventCluster) =>
+  a.hasRecent === b.hasRecent && sameList(a.events, b.events)
+
 export function countByCountryIso3(events: NewsEvent[]): Map<string, number> {
   const counts = new Map<string, number>()
   for (const event of events) {

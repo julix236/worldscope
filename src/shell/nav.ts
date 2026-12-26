@@ -26,6 +26,9 @@ export const navItems: Record<Page, NavItem> = {
   sources: { label: 'Sources & état', icon: Database, key: 's' },
 }
 
+// Effectifs affichés dans le menu sans charger les textes (vérifiés par lawData.test.ts).
+export const lawCounts = { organisations: 37, droit: 47 }
+
 export const navGroups: { name: string; pages: Page[] }[] = [
   { name: 'World Monitor', pages: ['monde', 'actualites', 'briefing', 'veille', 'comparateur'] },
   { name: 'International Law', pages: ['organisations', 'droit'] },

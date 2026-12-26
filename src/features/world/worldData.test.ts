@@ -7,6 +7,8 @@ import {
   computeTrends,
   countByCountryIso3,
   filterEvents,
+  sameCluster,
+  type EventCluster,
   watchedIso3Set,
 } from './worldData'
 
@@ -181,5 +183,15 @@ describe('computeTrends, computeHistogram, choroplethColor, watchedIso3Set', () 
       { iso3: 'SDN', iso2: 'SD', name: 'Soudan', flag: '🇸🇩', region: 'Afrique', capital: 'Khartoum' },
     ]
     expect([...watchedIso3Set(['france', 'Soudan'], summaries)]).toEqual(['FRA', 'SDN'])
+  })
+})
+
+describe('sameCluster', () => {
+  it('ne signale un changement que si les événements ou le halo changent', () => {
+    const event = {} as NewsEvent
+    const cluster = { events: [event], hasRecent: true } as EventCluster
+    expect(sameCluster(cluster, { ...cluster, events: [event] })).toBe(true)
+    expect(sameCluster(cluster, { ...cluster, hasRecent: false })).toBe(false)
+    expect(sameCluster(cluster, { ...cluster, events: [{} as NewsEvent] })).toBe(false)
   })
 })

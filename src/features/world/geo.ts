@@ -38,8 +38,8 @@ export type BoundaryPath = {
 }
 
 export const GEO_COUNTRIES_URL = '/geo/ne_110m_admin_0_countries.geojson'
-export const GLOBE_IMAGE_URL = '/geo/earth-blue-marble.jpg'
-export const GLOBE_BUMP_URL = '/geo/earth-topology.png'
+export const GLOBE_IMAGE_URL = '/geo/earth-blue-marble.webp'
+export const GLOBE_BUMP_URL = '/geo/earth-topology.webp'
 
 const ISO3_RE = /^[A-Z]{3}$/
 

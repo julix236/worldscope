@@ -34,7 +34,10 @@ import {
   computeTrends,
   countByCountryIso3,
   filterEvents,
+  sameCluster,
+  sameList,
   watchedIso3Set,
+  type EventCluster,
   type MapSelection,
   type WorldLayerId,
   type WorldPeriod,
@@ -96,6 +99,16 @@ function useReducedMotion() {
     return () => query.removeEventListener('change', onChange)
   }, [])
   return reduced
+}
+
+const sameClusters = (a: EventCluster[], b: EventCluster[]) => sameList(a, b, sameCluster)
+
+/** Garde la valeur précédente tant que son contenu ne change pas : l'horloge ne fait plus reconstruire le globe. */
+function useStable<T>(value: T, equal: (a: T, b: T) => boolean) {
+  const [stable, setStable] = useState(value)
+  if (stable === value || equal(stable, value)) return stable
+  setStable(() => value)
+  return value
 }
 
 export function WorldMonitor() {
@@ -205,7 +218,7 @@ export function WorldMonitor() {
     [watch.preferences.countries, countries.data],
   )
 
-  const periodEvents = useMemo(
+  const filteredEvents = useMemo(
     () =>
       filterEvents(allEvents, {
         period: prefs.period,
@@ -216,6 +229,7 @@ export function WorldMonitor() {
       }),
     [allEvents, prefs.period, category, prefs.minSources, query, clockNow],
   )
+  const periodEvents = useStable(filteredEvents, sameList)
 
   const cutoffMs = useMemo(() => {
     const span = PERIOD_MS[prefs.period]
@@ -227,7 +241,8 @@ export function WorldMonitor() {
     return periodEvents.filter((event) => Date.parse(event.publishedAt) <= cutoffMs)
   }, [periodEvents, timelineProgress, cutoffMs])
 
-  const clusters = useMemo(() => clusterEvents(visibleEvents, cutoffMs), [visibleEvents, cutoffMs])
+  const grouped = useMemo(() => clusterEvents(visibleEvents, cutoffMs), [visibleEvents, cutoffMs])
+  const clusters = useStable(grouped, sameClusters)
 
   const countryCounts = useMemo(() => countByCountryIso3(visibleEvents), [visibleEvents])
   const maxCountryCount = useMemo(() => Math.max(0, ...countryCounts.values()), [countryCounts])
