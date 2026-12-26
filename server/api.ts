@@ -6,34 +6,8 @@ import type { HealthPayload } from '../src/api/types.ts'
 import { compare, getCountries, getCountry } from './countries.ts'
 import { getHazards } from './hazards.ts'
 import { allStatuses } from './http.ts'
-import { getNews, isCategory, toRss, type FeedFilter } from './news.ts'
-
-const MAX_COMPARED = 7
-const ISO3 = /^[A-Z]{3}$/
-
-export class HttpError extends Error {
-  status: number
-  constructor(status: number, message: string) {
-    super(message)
-    this.status = status
-  }
-}
-
-export function parseCodes(value: string | null) {
-  const codes = [...new Set((value ?? '').toUpperCase().split(',').filter(Boolean))]
-  if (!codes.length || codes.some((code) => !ISO3.test(code)))
-    throw new HttpError(400, 'Paramètre iso3 invalide : codes à trois lettres séparés par des virgules.')
-  if (codes.length > MAX_COMPARED) throw new HttpError(400, `La comparaison est limitée à ${MAX_COMPARED} pays.`)
-  return codes
-}
-
-export function parseFilter(params: URLSearchParams): FeedFilter {
-  const country = params.get('country')?.toUpperCase() || undefined
-  const category = params.get('category') || undefined
-  if (country && !ISO3.test(country)) throw new HttpError(400, 'Paramètre country invalide : code à trois lettres.')
-  if (category && !isCategory(category)) throw new HttpError(400, 'Paramètre category inconnu.')
-  return { country, category: category as FeedFilter['category'] }
-}
+import { getNews, toRss } from './news.ts'
+import { HttpError, parseCodes, parseCountry, parseFilter } from './params.ts'
 
 // Limitation par adresse : seau à jetons, 60 d'avance puis 4 par seconde.
 const BURST = 60
@@ -132,9 +106,7 @@ async function route(url: URL): Promise<Result> {
     }
   }
   if (pathname.startsWith('/api/countries/')) {
-    const iso3 = pathname.slice('/api/countries/'.length).toUpperCase()
-    if (!ISO3.test(iso3)) throw new HttpError(400, 'Code pays invalide : trois lettres attendues.')
-    const detail = await getCountry(iso3)
+    const detail = await getCountry(parseCountry(pathname))
     if (!detail) throw new HttpError(404, 'Pays inconnu.')
     return { body: detail, maxAge: detail.sources.every((source) => source.ok) ? 600 : 0 }
   }

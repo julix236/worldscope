@@ -25,7 +25,9 @@ async function load(url: string) {
     if (!response.ok || body === null) throw new Error(body?.error ?? `HTTP ${response.status}`)
     cache.set(url, { data: body, loading: false, at: Date.now() })
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
+    // fetch échoue avec un TypeError dont le texte, en anglais, dépend du navigateur.
+    const message =
+      error instanceof TypeError ? 'Connexion impossible.' : error instanceof Error ? error.message : String(error)
     cache.set(url, { data: previous?.data, error: message, loading: false, at: Date.now() })
   }
   emit()

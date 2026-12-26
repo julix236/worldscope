@@ -4,6 +4,18 @@ import { fold } from '../../lib/format'
 import { legalDocuments, type LegalDocument } from './legalLibrary'
 import { organizations, type Organization } from './organizations'
 
+// Le corpus emploie les noms Intl ; les fiches pays et les actualités, ceux de server/geo.ts.
+const siteNames: Record<string, string> = {
+  'Congo-Brazzaville': 'République du Congo',
+  'Congo-Kinshasa': 'République démocratique du Congo',
+  'Myanmar (Birmanie)': 'Birmanie',
+  'R.A.S. chinoise de Hong Kong': 'Hong Kong',
+  'R.A.S. chinoise de Macao': 'Macao',
+  'Territoires palestiniens': 'Palestine',
+  'État de la Cité du Vatican': 'Vatican',
+}
+export const siteCountryName = (name: string) => siteNames[name] ?? name
+
 export type DocumentNature = 'in-force' | 'not-in-force' | 'non-treaty'
 
 const EXCLUDED_REGION_CODES = new Set([
@@ -245,7 +257,7 @@ export function matchesAllTokens(haystack: string, query: string): boolean {
 
 export function matchRelatedEventsForDocument(doc: LegalDocument, events: NewsEvent[], limit = 6): NewsEvent[] {
   const keywords = doc.eventKeywords.map(fold).filter(Boolean)
-  const docCountries = new Set(doc.countryNames.map(fold))
+  const docCountries = new Set(doc.countryNames.map((name) => fold(siteCountryName(name))))
   const scored: { event: NewsEvent; score: number }[] = []
 
   for (const event of events) {
@@ -276,7 +288,7 @@ export function matchRelatedEventsForOrganization(
   limit = 10,
 ): NewsEvent[] {
   const terms = [...new Set([org.acronym, org.name, ...org.keywords].map(fold).filter((t) => t.length >= 2))]
-  const memberSet = new Set(org.memberCountryNames.map(fold))
+  const memberSet = new Set(org.memberCountryNames.map((name) => fold(siteCountryName(name))))
   const scored: { event: NewsEvent; score: number }[] = []
 
   for (const event of events) {

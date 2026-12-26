@@ -89,6 +89,12 @@ export function OrganizationsWorkspace() {
     if (vue === 'comparer') return 'compare'
     return 'dossiers'
   })
+  // Un lien ou la recherche globale peut ouvrir une fiche alors qu'un autre outil est affiché.
+  const [openedId, setOpenedId] = useState(route.id)
+  if (route.id !== openedId) {
+    setOpenedId(route.id)
+    if (route.id) setMode('dossiers')
+  }
   const [query, setQuery] = useState('')
   const [typeFilter, setTypeFilter] = useState<OrganizationType | ''>('')
   const [sort, setSort] = useState<OrgSort>('default')

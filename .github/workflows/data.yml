@@ -15,7 +15,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: data-${{ github.event.schedule || inputs.task }}
+  # Même groupe pour un lancement manuel et planifié : deux publications simultanées se croiseraient.
+  group: data-${{ inputs.task || (github.event.schedule == '17 3 * * *' && 'countries' || 'live') }}
 
 jobs:
   publish:
@@ -25,6 +26,7 @@ jobs:
       TASK: ${{ inputs.task || (github.event.schedule == '17 3 * * *' && 'countries' || 'live') }}
       DATA_URL: https://github.com/${{ github.repository }}/releases/download/data/
       SITE_URL: ${{ vars.SITE_URL }}
+      CONTACT_URL: ${{ vars.CONTACT_URL }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4

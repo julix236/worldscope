@@ -1,5 +1,5 @@
 import type { NewsArticle, NewsCategory, NewsEvent, NewsPayload, NewsSource } from '../src/api/types.ts'
-import { categories, categorize, categoryColors } from './categorize.ts'
+import { categorize, categoryColors } from './categorize.ts'
 import { cluster, type Doc } from './cluster.ts'
 import { locate } from './geo.ts'
 import { cached, fetchText, messageOf, track } from './http.ts'
@@ -178,7 +178,8 @@ export function restore(events: NewsEvent[]) {
     for (const article of event.articles) {
       const feed = feedById.get(article.sourceId)
       if (!feed) continue
-      archive.set(article.id, classify({ ...article, tags: '' }, feed))
+      // Les étiquettes du flux ne sont pas publiées : reclasser sans elles changerait la catégorie.
+      archive.set(article.id, { ...classify({ ...article, tags: '' }, feed), category: event.category })
       eventIds.set(article.id, event.id)
     }
 }
@@ -221,7 +222,6 @@ async function collect(): Promise<NewsPayload> {
 export const getNews = () => cached('news', 5 * 60_000, collect, 3 * 3_600_000)
 
 export type FeedFilter = { country?: string; category?: NewsCategory }
-export const isCategory = (value: string): value is NewsCategory => categories.includes(value as NewsCategory)
 
 export function toRss(events: NewsEvent[], filter: FeedFilter, self: string, generatedAt: string) {
   const label = [filter.country, filter.category].filter(Boolean).join(' · ')

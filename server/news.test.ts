@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { categorize } from './categorize.ts'
 import { shortHash } from './http.ts'
-import { buildEvents, classify, fillSummaries, toRss, verify } from './news.ts'
+import { buildEvents, classify, fillSummaries, getNews, restore, toRss, verify } from './news.ts'
 import { parseItems } from './parse.ts'
 import { feeds } from './sources.ts'
 
@@ -155,4 +155,15 @@ it('complète un extrait manquant depuis la page du site, jamais depuis un autre
   } finally {
     vi.unstubAllGlobals()
   }
+})
+
+it('reprend une publication précédente sans changer les catégories, même si tous les flux sont en panne', async () => {
+  const [event] = buildEvents([doc('bbc', 'Le hygge, l’art de vivre')])
+  const publishedAt = new Date().toISOString()
+  const articles = event.articles.map((article) => ({ ...article, publishedAt }))
+  vi.stubGlobal('fetch', async () => new Response('', { status: 500 }))
+  restore([{ ...event, category: 'Économie', articles }])
+  const { events } = await getNews()
+  vi.unstubAllGlobals()
+  expect(events).toMatchObject([{ id: event.id, category: 'Économie' }])
 })

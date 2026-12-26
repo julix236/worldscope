@@ -1,6 +1,7 @@
-import type { CountryDetail, NewsEvent } from '../../api/types'
+import type { CountryDetail, CountrySummary, NewsEvent } from '../../api/types'
 import { formatDateTime } from '../../lib/format'
 import { href } from '../../lib/router'
+import { siteCountryName } from '../law/lawHelpers'
 import { legalDocuments } from '../law/legalLibrary'
 import { organizations } from '../law/organizations'
 import { factSection, mentions } from './logic'
@@ -57,7 +58,7 @@ export function Diplomacy({ detail }: { detail: CountryDetail }) {
   const { name } = detail.country
   const linked = organizations.filter(
     (org) =>
-      org.memberCountryNames.includes(name) ||
+      org.memberCountryNames.some((member) => siteCountryName(member) === name) ||
       facts.some((fact) => mentions([fact.label], org.name) || mentions([fact.label], org.acronym)),
   )
   return (
@@ -106,10 +107,18 @@ const treatyDatabases = (iso3: string) => [
   { name: 'Affaires devant la Cour internationale de Justice', url: 'https://www.icj-cij.org/list-of-all-cases' },
 ]
 
-export function Law({ detail }: { detail: CountryDetail }) {
-  const { name, iso3 } = detail.country
+export function Law({ country }: { country: CountrySummary }) {
+  const { name, iso3 } = country
   const documents = legalDocuments.filter((doc) =>
-    mentions([...doc.countryNames, doc.title, doc.summary, ...doc.decisions.map((decision) => decision.title)], name),
+    mentions(
+      [
+        ...doc.countryNames.map(siteCountryName),
+        doc.title,
+        doc.summary,
+        ...doc.decisions.map((decision) => decision.title),
+      ],
+      name,
+    ),
   )
   return (
     <>

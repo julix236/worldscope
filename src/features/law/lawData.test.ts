@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { places } from '../../../server/geo.ts'
 import { legalDocuments, legalMatters } from './legalLibrary'
 import { organizations } from './organizations'
 import {
@@ -9,6 +10,7 @@ import {
   getLinkedOrganizationsForDocument,
   getRelatedDocuments,
   organizationsForCountry,
+  siteCountryName,
 } from './lawHelpers'
 
 const NON_COUNTRY_REGION_CODES = new Set([
@@ -281,4 +283,15 @@ describe('Fonctions analytiques et recherche plein texte (lawHelpers)', () => {
     )
     expect(buildLegalCitation(bbnj)).toContain(bbnj.officialText)
   })
+})
+
+it('relie les noms Intl du corpus à ceux des fiches pays', () => {
+  const siteNames = new Set([...places.values()].map((place) => place.name))
+  const unknown = new Set(
+    organizations.flatMap((org) => org.memberCountryNames).filter((name) => !siteNames.has(siteCountryName(name))),
+  )
+  // Absents du répertoire local ; les trois premiers viennent de la Banque mondiale sous leur nom Intl.
+  expect([...unknown].sort()).toEqual(
+    ['Aruba', 'Curaçao', 'Saint-Martin (partie néerlandaise)', 'Niue', 'Îles Cook'].sort(),
+  )
 })

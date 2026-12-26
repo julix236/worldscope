@@ -83,6 +83,7 @@ npm run deploy                                # après chaque changement du site
 | --- | --- | --- |
 | `PORT` | `8787` | Port d'écoute |
 | `HOST` | `127.0.0.1` (`0.0.0.0` dans l'image Docker) | Adresse d'écoute |
+| `CONTACT_URL` | absent | Adresse de contact ajoutée au `User-Agent` (Wikimedia limite les clients sans contact à 10 requêtes par minute). Variable de dépôt pour le workflow `Données` |
 | `TRUST_PROXY` | absent | À `1` derrière un proxy inverse : lit `X-Forwarded-For` et `X-Forwarded-Proto` |
 
 ## API

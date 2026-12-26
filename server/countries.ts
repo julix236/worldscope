@@ -263,24 +263,73 @@ const loadFacts = (iso3: string) =>
 const loadHistory = (iso3: string) =>
   cached(`history:${iso3}`, 24 * HOUR, () => queryWikidata(historyQuery(iso3)), 7 * 24 * HOUR)
 
-type WikiSummary = {
-  type: string
+type WikiPage = {
+  title: string
   extract?: string
+  canonicalurl: string
   thumbnail?: { source: string }
-  content_urls?: { desktop?: { page?: string } }
+  pageprops?: { disambiguation?: string }
+}
+type WikiRename = { from: string; to: string }
+export type WikiQuery = { query: { pages: WikiPage[]; normalized?: WikiRename[]; redirects?: WikiRename[] } }
+export type Summary = { extract: string; url: string; thumbnail?: string }
+
+/** Retire les restes de graphiques et les parenthèses de prononciation ou de traduction. */
+export function cleanExtract(extract: string) {
+  return extract
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 60 && /[.!?»)]$/.test(line))
+    .join(' ')
+    .replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, (group) => (/ : |\//.test(group) ? '' : group))
+    .replace(/\s+/g, ' ')
+    .replace(/ ([,.])/g, '$1')
+    .trim()
+}
+
+export function toSummaries(titles: string[], { query }: WikiQuery): Map<string, Summary> {
+  const renames = new Map([...(query.normalized ?? []), ...(query.redirects ?? [])].map(({ from, to }) => [from, to]))
+  const pages = new Map(query.pages.map((page) => [page.title, page]))
+  return new Map(
+    titles.flatMap((title): [string, Summary][] => {
+      let name = title
+      for (let hops = 0; hops < 3 && renames.has(name); hops++) name = renames.get(name)!
+      const page = pages.get(name)
+      const extract = cleanExtract(page?.extract ?? '')
+      if (!page || !extract || page.pageprops?.disambiguation !== undefined) return []
+      return [[title, { extract: truncate(extract, 1200), url: page.canonicalurl, thumbnail: page.thumbnail?.source }]]
+    }),
+  )
+}
+
+// Maximum accepté par l'API pour des introductions.
+export const WIKI_BATCH = 20
+
+export async function loadSummaries(titles: string[]) {
+  const query = new URLSearchParams({
+    action: 'query',
+    format: 'json',
+    formatversion: '2',
+    redirects: '1',
+    prop: 'extracts|pageimages|info|pageprops',
+    exintro: '1',
+    explaintext: '1',
+    exlimit: 'max',
+    piprop: 'thumbnail',
+    pithumbsize: '330',
+    pilimit: 'max',
+    inprop: 'url',
+    ppprop: 'disambiguation',
+    titles: titles.join('|'),
+  })
+  return toSummaries(titles, await fetchJson<WikiQuery>(`https://fr.wikipedia.org/w/api.php?${query}`))
 }
 
 const loadSummary = (title: string) =>
   cached(`wiki:${title}`, 24 * HOUR, async () => {
-    const data = await fetchJson<WikiSummary>(
-      `https://fr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`,
-    )
-    if (data.type !== 'standard' || !data.extract) throw new NoData('Article introuvable')
-    return {
-      extract: truncate(data.extract, 1200),
-      url: data.content_urls?.desktop?.page ?? `https://fr.wikipedia.org/wiki/${encodeURIComponent(title)}`,
-      thumbnail: data.thumbnail?.source,
-    }
+    const summary = (await loadSummaries([title])).get(title)
+    if (!summary) throw new NoData('Article introuvable')
+    return summary
   })
 
 type HcrRow = Record<'year' | 'refugees' | 'asylum_seekers' | 'idps', number | string>
@@ -325,7 +374,10 @@ const loadRates = () =>
     return new Map(rows.map((row) => [row.quote, row]))
   })
 
-export async function getCountry(iso3: string): Promise<CountryDetail | null> {
+const titleOf = (article: string) => decodeURIComponent(article.split('/wiki/')[1]).replaceAll('_', ' ')
+
+/** Toutes les sources sauf Wikipédia, dont les articles sont désignés par Wikidata. */
+export async function gatherCountry(iso3: string) {
   const country = (await getCountries()).find((item) => item.iso3 === iso3)
   if (!country) return null
   const [series, facts, timeline, displacement, rates] = await Promise.all([
@@ -353,16 +405,33 @@ export async function getCountry(iso3: string): Promise<CountryDetail | null> {
       (map) => map.size,
     ),
   ])
-  const article = facts.value?.article
-  const title = article ? decodeURIComponent(article.split('/wiki/')[1]) : country.name
+  const { article } = facts.value ?? {}
+  const { historyArticle } = timeline.value ?? {}
+  return {
+    country,
+    series,
+    facts,
+    timeline,
+    displacement,
+    rates,
+    article,
+    title: article ? titleOf(article) : country.name,
+    // Plusieurs articles peuvent être liés : celui intitulé « Histoire de… » passe en premier.
+    historyTitle: historyArticle && titleOf(historyArticle),
+  }
+}
+
+export type Gathered = NonNullable<Awaited<ReturnType<typeof gatherCountry>>>
+
+export async function finishCountry(
+  gathered: Gathered,
+  summarize: (title: string) => Promise<Summary> = loadSummary,
+): Promise<CountryDetail> {
+  const { country, series, facts, timeline, displacement, rates, article, title, historyTitle } = gathered
   const summary = await track({ id: 'wikipedia', name: 'Wikipédia', url: article ?? 'https://fr.wikipedia.org/' }, () =>
-    loadSummary(title),
+    summarize(title),
   )
-  // Plusieurs articles peuvent être liés : celui intitulé « Histoire de… » passe en premier.
-  const historyUrl = timeline.value?.historyArticle
-  const history = historyUrl
-    ? await loadSummary(decodeURIComponent(historyUrl.split('/wiki/')[1])).catch(() => undefined)
-    : undefined
+  const history = historyTitle ? await summarize(historyTitle).catch(() => undefined) : undefined
   const currencyRates = (facts.value?.currencies ?? []).flatMap((code) => {
     const rate = rates.value?.get(code)
     return rate ? [{ code, perEuro: rate.rate, date: rate.date, url: 'https://frankfurter.dev/' }] : []
@@ -377,6 +446,11 @@ export async function getCountry(iso3: string): Promise<CountryDetail | null> {
     ...(currencyRates.length && { currencyRates }),
     sources: [series.status, facts.status, timeline.status, summary.status, displacement.status, rates.status],
   }
+}
+
+export async function getCountry(iso3: string): Promise<CountryDetail | null> {
+  const gathered = await gatherCountry(iso3)
+  return gathered && finishCountry(gathered)
 }
 
 export async function compare(codes: string[]): Promise<ComparePayload | null> {

@@ -1,5 +1,13 @@
 import { expect, it } from 'vitest'
-import { mergeCountries, readBankPage, toDisplacement, toFacts, toSeries } from './countries.ts'
+import {
+  cleanExtract,
+  mergeCountries,
+  readBankPage,
+  toDisplacement,
+  toFacts,
+  toSeries,
+  toSummaries,
+} from './countries.ts'
 import { mergeHazards, parseEonet, parseGdacs, parseUsgs, translatePlace } from './hazards.ts'
 
 const usgs = parseUsgs({
@@ -109,4 +117,21 @@ it('Banque mondiale : une réponse tronquée est refusée, donc jamais mise en c
   expect(readBankPage([{ total: 1 }, [row]])).toHaveLength(1)
   expect(() => readBankPage([{ total: 2 }, [row]])).toThrow('Réponse incomplète')
   expect(() => readBankPage([{ message: [] }])).toThrow('Pays absent')
+})
+
+it('Wikipédia : lot de titres, redirections suivies, homonymies et articles absents écartés', () => {
+  const intro = 'Le Vietnam (en vietnamien : Việt Nam (écouter)), est un pays d’Asie du Sud-Est, bordé par la mer.'
+  const summaries = toSummaries(['Viêt Nam', 'Géorgie', 'Absent'], {
+    query: {
+      redirects: [{ from: 'Viêt Nam', to: 'Vietnam' }],
+      pages: [
+        { title: 'Vietnam', extract: `52,970 Deutsche Bank\n\n${intro}`, canonicalurl: 'https://fr.wikipedia.org/wiki/Vietnam' },
+        { title: 'Géorgie', extract: intro, canonicalurl: '', pageprops: { disambiguation: '' } },
+        { title: 'Absent', canonicalurl: '' },
+      ],
+    },
+  }) // prettier-ignore
+  expect([...summaries.keys()]).toEqual(['Viêt Nam'])
+  expect(summaries.get('Viêt Nam')?.extract).toMatch(/^Le Vietnam.*, est un pays/)
+  expect(cleanExtract(intro)).not.toContain('Việt')
 })

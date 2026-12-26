@@ -1,9 +1,10 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { allow, handleApi, parseCodes, parseFilter } from './api.ts'
-import { cached, fetchText, track } from './http.ts'
+import { allow, handleApi } from './api.ts'
+import { cached, fetchText, throttle, track } from './http.ts'
 import { resolvePath } from './index.ts'
+import { parseCodes, parseFilter } from './params.ts'
 
 let server: Server
 let base: string
@@ -101,5 +102,27 @@ it('fetchText réessaie après une panne, pas après une erreur 4xx', async () =
     expect(calls).toBe(1)
   } finally {
     flaky.close()
+  }
+})
+
+it('fetchText respecte Retry-After quand l’attente est acceptée', async () => {
+  let calls = 0
+  const limited = createServer((_, response) => {
+    calls++
+    if (calls % 2) response.writeHead(429, { 'Retry-After': '1' }).end()
+    else response.end('ok')
+  })
+  await new Promise<void>((done) => limited.listen(0, '127.0.0.1', done))
+  const root = `http://127.0.0.1:${(limited.address() as AddressInfo).port}`
+  try {
+    await expect(fetchText(root)).rejects.toThrow('HTTP 429')
+    calls = 0
+    throttle.maxWait = 5_000
+    const start = performance.now()
+    expect(await fetchText(root)).toBe('ok')
+    expect(performance.now() - start).toBeGreaterThan(900)
+  } finally {
+    throttle.maxWait = 0
+    limited.close()
   }
 })

@@ -71,17 +71,20 @@ export function CountryDossier({ iso3, onClose }: { iso3: string; onClose: () =>
     return () => window.removeEventListener('afterprint', done)
   }, [printing])
 
-  const panel = (id: Tab, data: CountryDetail) => {
-    if (id === 'overview') return <Overview detail={data} />
-    if (id === 'institutions') return <Institutions detail={data} />
-    if (id === 'economy') return <Economy detail={data} />
-    if (id === 'displacement') return <Displacement detail={data} />
+  const panel = (id: Tab) => {
+    // Ces deux onglets n'ont pas besoin de la fiche : ils restent lisibles si elle manque.
     if (id === 'news') return <News events={events} loading={news.loading} error={news.error} reload={news.reload} />
-    if (id === 'diplomacy') return <Diplomacy detail={data} />
-    if (id === 'history') return <History detail={data} />
-    if (id === 'law') return <Law detail={data} />
-    return <Sources detail={data} />
+    if (id === 'law' && country) return <Law country={country} />
+    if (!detail) return null
+    if (id === 'overview') return <Overview detail={detail} />
+    if (id === 'institutions') return <Institutions detail={detail} />
+    if (id === 'economy') return <Economy detail={detail} />
+    if (id === 'displacement') return <Displacement detail={detail} />
+    if (id === 'diplomacy') return <Diplomacy detail={detail} />
+    if (id === 'history') return <History detail={detail} />
+    return <Sources detail={detail} />
   }
+  const content = panel(tab)
 
   return (
     <aside
@@ -151,15 +154,16 @@ export function CountryDossier({ iso3, onClose }: { iso3: string; onClose: () =>
       </header>
       <Tabs tabs={[...tabs]} active={tab} onChange={setTab} prefix="cty" label="Rubriques de la fiche" />
       <div className="cty-body" role="tabpanel" id="cty-panel" aria-labelledby={`cty-tab-${tab}`} tabIndex={0}>
-        {error && (
+        {error && (detail || !content) && (
           <div className="cty-alert" role="alert">
             {detail ? 'Actualisation impossible, données précédentes affichées' : 'Fiche indisponible'} : {error}
             <button type="button" className="cty-btn" onClick={reload}>
               Réessayer
             </button>
+            {!detail && country && <p>Les onglets Actualités et Droit restent consultables.</p>}
           </div>
         )}
-        {detail ? panel(tab, detail) : loading ? <Skeleton lines={9} /> : !error && <Empty title="Aucune donnée" />}
+        {content ?? (loading ? <Skeleton lines={9} /> : !error && <Empty title="Aucune donnée" />)}
       </div>
       {printing &&
         detail &&
@@ -175,7 +179,7 @@ export function CountryDossier({ iso3, onClose }: { iso3: string; onClose: () =>
               .map((item) => (
                 <div key={item.id}>
                   <h2>{item.label}</h2>
-                  {panel(item.id, detail)}
+                  {panel(item.id)}
                 </div>
               ))}
           </div>,

@@ -76,6 +76,8 @@ export function AcademyFlashcardsTab({
       if (!currentCard) return
 
       if (event.code === 'Space') {
+        // Espace active déjà le bouton ou le lien qui a le focus.
+        if (target?.closest('button, a')) return
         event.preventDefault()
         setRevealed((value) => !value)
         return

@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto'
 import { get } from 'node:https'
 import { Readable } from 'node:stream'
+import { setTimeout } from 'node:timers/promises'
 import type { SourceStatus } from '../src/api/types.ts'
 
-const USER_AGENT = 'WorldScope/1.0'
+// Sans adresse de contact, Wikimedia n'accepte que 10 requêtes par minute au lieu de 200.
+const USER_AGENT = `WorldScope/1.0${process.env.CONTACT_URL ? ` (${process.env.CONTACT_URL})` : ''}`
 
 export const shortHash = (value: string) => createHash('sha256').update(value).digest('hex').slice(0, 16)
 
@@ -28,12 +30,32 @@ const plainGet = (url: string, timeout: number) =>
     ).on('error', reject)
   })
 
+/** Attente acceptée après un refus pour débit excessif : nulle quand un visiteur attend la réponse. */
+export const throttle = { maxWait: 0 }
+
+class HttpFailure extends Error {
+  retryAfter: number
+  constructor(status: number, retryAfter: string | null) {
+    super(`HTTP ${status}`)
+    const seconds = Number(retryAfter ?? NaN)
+    const wait = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(retryAfter ?? '') - Date.now()
+    this.retryAfter = Number.isFinite(wait) ? Math.max(wait, 1_000) : 10_000
+  }
+}
+
 /** Toutes les URL viennent du code ou des flux qu'il liste : aucune n'est fournie par le client. */
 export async function fetchText(url: string, options: FetchOptions = {}): Promise<string> {
+  let waits = 3
   for (let left = options.retries ?? 0; ; left--) {
     try {
       return await fetchOnce(url, options)
     } catch (error) {
+      const refused = error instanceof HttpFailure && /429|503/.test(error.message)
+      if (refused && error.retryAfter <= throttle.maxWait && waits-- > 0) {
+        await setTimeout(error.retryAfter)
+        left++
+        continue
+      }
       // Une erreur 4xx se répéterait à l'identique.
       if (left <= 0 || /^HTTP 4/.test(messageOf(error))) throw error
     }
@@ -54,7 +76,7 @@ async function fetchOnce(url: string, options: FetchOptions): Promise<string> {
   }
   if (!response.ok || !response.body) {
     await response.body?.cancel()
-    throw new Error(`HTTP ${response.status}`)
+    throw new HttpFailure(response.status, response.headers.get('retry-after'))
   }
   const chunks: Uint8Array[] = []
   let size = 0

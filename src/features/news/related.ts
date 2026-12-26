@@ -1,5 +1,6 @@
 import type { NewsEvent } from '../../api/types'
 import { fold } from '../../lib/format'
+import { siteCountryName } from '../law/lawHelpers'
 import { legalDocuments } from '../law/legalLibrary'
 import { organizations } from '../law/organizations'
 import { byDate } from './filters'
@@ -47,7 +48,7 @@ export function relatedLaw(event: NewsEvent) {
   const documents = legalDocuments
     .map((document) => {
       const keywords = hits(document.eventKeywords)
-      const named = document.countryNames.filter((name) => countries.has(fold(name)))
+      const named = document.countryNames.filter((name) => countries.has(fold(siteCountryName(name))))
       const reasons = [...keywords, ...named]
       const score = reasons.length * 2 + Number(document.eventCategories.includes(event.category))
       return { document, reasons, score: keywords.length ? score : 0 }
