@@ -1,0 +1,44 @@
+name: Données
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      task:
+        type: choice
+        options: [live, countries]
+        default: live
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-${{ github.event.schedule || inputs.task }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TASK: ${{ inputs.task || (github.event.schedule == '17 3 * * *' && 'countries' || 'live') }}
+      DATA_URL: https://github.com/${{ github.repository }}/releases/download/data/
+      SITE_URL: ${{ vars.SITE_URL }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node cloudflare/snapshot.ts "$TASK"
+      - name: Publier dans la release "data"
+        run: |
+          gh release view data >/dev/null 2>&1 || gh release create data --prerelease --title "Données" --notes "Fichiers régénérés automatiquement pour le site."
+          # Le fichier de données d'abord : l'index ne doit jamais pointer sur un fichier absent.
+          gh release upload data out/*.bin --clobber
+          gh release upload data "out/$TASK.json" --clobber
+          gh release view data --json assets --jq '.assets[].name' | grep "^$TASK-.*\.bin$" | sort | head -n -2 |
+            while read -r old; do gh release delete-asset data "$old" --yes; done

@@ -100,6 +100,7 @@ L'interface adopte une esthétique **« Revue d'analyse / Think Tank éditorial 
 - **Icônes** : `lucide-react`
 - **Qualité** : Vitest (logique serveur et front), Oxlint, Prettier, GitHub Actions
 - **Déploiement** : `Dockerfile` en deux étapes, image `node:24-alpine`, contrôle de santé sur `/api/health`
+- **Cloudflare** : variante sans serveur permanent ; `cloudflare/snapshot.ts` précalcule l'API dans GitHub Actions (`.github/workflows/data.yml`, release `data`), `cloudflare/worker.ts` la sert par plages d'octets
 
 Les scripts, variables d'environnement et endpoints sont décrits dans le [README](./README.md).
 

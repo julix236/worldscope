@@ -65,6 +65,18 @@ docker run -p 8787:8787 worldscope
 
 L'hébergement doit exécuter le serveur Node et lui permettre de joindre les sources externes : un hébergement statique seul ne suffit pas.
 
+### Cloudflare Workers (offre gratuite)
+
+Sans serveur permanent : le workflow `Données` exécute `server/` dans GitHub Actions (actualités et aléas toutes les 30 minutes, fiches pays chaque nuit) et publie les réponses dans la release `data`. Le Worker (`cloudflare/worker.ts`) sert le site et relaie ces fichiers.
+
+```bash
+gh workflow run data.yml -f task=countries   # première publication
+gh workflow run data.yml -f task=live
+npm run deploy                                # après chaque changement du site
+```
+
+`DATA_URL` dans `wrangler.jsonc` désigne le dépôt d'où viennent les données. GitHub suspend les tâches planifiées après 60 jours sans activité sur le dépôt.
+
 ## Variables d'environnement
 
 | Variable | Défaut | Rôle |

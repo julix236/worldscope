@@ -172,6 +172,17 @@ export async function fillSummaries(articles: RawArticle[], feed: Feed): Promise
   return articles.map((item) => (item.summary ? item : { ...item, summary: pageSummaries.get(item.id) ?? '' }))
 }
 
+/** Reprend une collecte précédente quand le processus ne dure pas (publication statique). */
+export function restore(events: NewsEvent[]) {
+  for (const event of events)
+    for (const article of event.articles) {
+      const feed = feedById.get(article.sourceId)
+      if (!feed) continue
+      archive.set(article.id, classify({ ...article, tags: '' }, feed))
+      eventIds.set(article.id, event.id)
+    }
+}
+
 async function collect(): Promise<NewsPayload> {
   const now = Date.now()
   const results = await Promise.all(

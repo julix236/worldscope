@@ -14,7 +14,8 @@
     "lint": "oxlint",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "deploy": "npm run build && npx wrangler@4 deploy"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.2",
