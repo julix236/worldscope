@@ -1,0 +1,108 @@
+.bf-page {
+  overflow: auto;
+}
+.bf-sheet {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px 24px 56px;
+}
+.bf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink);
+}
+.bf-head h1 {
+  margin: 0;
+  font: 600 32px/1.1 var(--editorial-serif);
+}
+.bf-head p {
+  margin: 6px 0 0;
+  color: var(--secondary);
+  font: 11px var(--data-mono);
+}
+.bf-note {
+  color: var(--secondary);
+  font-size: 12px;
+}
+.bf-sheet h2 {
+  margin: 28px 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font: 600 22px var(--editorial-serif);
+}
+.bf-story {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.bf-sheet .bf-story h3 {
+  margin: 0 0 4px;
+  font: 600 17px/1.3 var(--editorial-serif);
+}
+.bf-story h3 a {
+  text-decoration: none;
+}
+.bf-story > p {
+  margin: 0 0 4px;
+}
+.bf-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0 24px;
+}
+.bf-columns h3 {
+  margin: 12px 0 6px;
+  font: 600 13px var(--interface-sans);
+}
+.bf-columns ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bf-columns li {
+  display: grid;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.bf-columns small {
+  color: var(--secondary);
+  font-size: 11px;
+}
+@media (max-width: 560px) {
+  .bf-sheet {
+    padding-inline: 14px;
+  }
+}
+@media print {
+  /* Seuls la revue et ses conteneurs s'impriment, quelle que soit la structure de la page. */
+  body:has(.bf-page) :not(:has(.bf-page), .bf-page, .bf-page *),
+  body:has(.bf-page) .bf-controls {
+    display: none !important;
+  }
+  html:has(.bf-page),
+  body:has(.bf-page),
+  body:has(.bf-page) :has(.bf-page),
+  body .bf-page {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  .bf-sheet {
+    max-width: none;
+    padding: 0;
+  }
+  .bf-story,
+  .bf-columns > div {
+    break-inside: avoid;
+  }
+  .bf-sheet h2,
+  .bf-sheet h3 {
+    break-after: avoid;
+  }
+}

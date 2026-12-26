@@ -1,57 +1,62 @@
 # Contexte du projet — WorldScope (Global Affairs Monitor)
 
-Ce document rassemble le contexte fonctionnel, technique, éditorial et visuel de **WorldScope**, afin de permettre à toute personne ou tout assistant de reprendre le développement efficacement.
+Ce document rassemble le contexte fonctionnel, technique, éditorial et visuel de **WorldScope**, afin de permettre à toute personne de reprendre le développement efficacement.
 
 ---
 
 ## 1. Vision et positionnement
 
 **WorldScope** est une application web d'observatoire international combinant :
-- un **globe 3D interactif** centré sur l'exploration géopolitique ;
-- une **veille d'actualités internationales** reliée à la cartographie ;
-- des **dossiers pays** alimentés par des sources publiques institutionnelles ;
-- un espace **Droit international** (organisations internationales et bibliothèque juridique sourcée) ;
+- une **carte mondiale** (globe 3D ou plan 2D) centrée sur l'exploration géopolitique ;
+- une **veille d'actualités internationales** multi-sources reliée à la cartographie ;
+- des **dossiers pays** alimentés par des sources publiques ;
+- un espace **Droit international** (organisations et bibliothèque juridique sourcée) ;
 - un espace pédagogique universitaire, **WorldScope Academy**.
 
 ### Principes éditoriaux et méthodologiques
-- **Transparence des sources** : distinguer systématiquement les données issues de sources externes réelles (France 24 RSS, Banque mondiale, Wikidata, textes officiels) des éléments de démonstration (`demoCountries`, cas pratiques fictifs).
+- **Transparence des sources** : chaque donnée est reliée à sa source ; les éléments pédagogiques fictifs (études de cas hypothétiques) sont signalés comme tels.
+- **Prudence sur le recoupement** : le regroupement d'articles est automatique ; « repris par plusieurs éditeurs » n'est pas une vérification des faits.
 - **Prudence juridique** : les rapprochements entre événements d'actualité et textes juridiques sont strictement thématiques ou pédagogiques ; ils ne constituent ni une vérification des faits ni une qualification juridique.
-- **Zéro service payant / pas de backend requis** : les données utilisateur (favoris, préférences de veille, progression et répétition espacée Academy) sont persistées localement dans `localStorage`.
+- **Zéro service payant, aucune clé** : un petit serveur Node agrège des sources publiques, sans base de données ni compte. Les données utilisateur restent dans le `localStorage` du navigateur.
 
 ---
 
-## 2. Architecture fonctionnelle
+## 2. Architecture
 
-L'application s'articule autour d'une navigation principale divisée en **trois grands espaces** et d'une **recherche globale** accessible via la barre latérale ou **`⌘K` / `Ctrl+K`** :
+### 2.1 Vue d'ensemble
+```text
+sources publiques -> server/ (collecte, normalisation, cache mémoire) -> /api/* -> src/ (React)
+```
+- Le même gestionnaire `handleApi` sert l'API en développement et en prévisualisation (middleware Vite) et en production (`server/index.ts`, qui sert aussi `dist/` avec en-têtes de sécurité, CSP et compression).
+- Le serveur exécute directement le TypeScript avec Node et n'importe du front que les types (`src/api/types.ts`, contrat entre les deux).
+- Cache mémoire avec service de la valeur périmée pendant le rafraîchissement : actualités 5 min, aléas 10 min, données pays 24 h, taux de change 6 h.
+- Côté client : routage par fragment (`#/page/id`), pages chargées à la demande, réponses d'API partagées (`src/api/client.ts`), état local (`src/lib/storage.ts`).
+- PWA : `public/sw.js` met en cache l'interface, les fonds géographiques et les dernières réponses d'API (production uniquement).
 
-### 2.1 WORLD MONITOR
-- **Monde (`GlobeExplorer`)** :
-  - Globe 3D interactif (`react-globe.gl`) avec frontières GeoJSON Natural Earth (`ne_110m_admin_0_countries.geojson`) tracées sur une couche de lignes indépendante (pour éviter le clignotement des contours lors du recentrage).
-  - Barre supérieure de filtres : `Tout afficher`, `Conflits armés`, `Droit & Sanctions`, `Humanitaire`, `Territoires & Détroits`.
-  - Menu `Calques` (filtrage par mots-clés sur le flux chargé : Enquêtes CPI/CIJ, Détroits maritimes, Frontières contestées, Climat & Ressources) et sélecteur de période (`7j` / `30j` / `Année`).
-  - Colonne latérale droite **Flux de veille & Tendances** (largeur 260 px sur grand écran), synchronisée avec les filtres actifs du globe, avec comptage descriptif des publications géolocalisées sur 7 jours.
-  - Clic sur un pays : ouverture du **Dossier pays (`CountryDossier`)** dans la colonne droite sans masquer le pays sélectionné sur le globe.
-- **Dossier pays (`CountryDossier`)** :
-  - 9 onglets : `Présentation`, `Institutions`, `Économie`, `Diplomatie`, `Actualités`, `Histoire`, `Organisations`, `Traités`, `Sources`.
-  - Données temps réel issues de l'API **Banque mondiale** (profil pays + 7 indicateurs économiques/démographiques + superficie) et de **Wikidata SPARQL** (institutions, langues, monnaies, relations diplomatiques, organisations, chronologie).
-  - Comparateur multi-pays sur les séries Banque mondiale.
-  - Titres sans emojis de drapeau dans la fiche pays.
-- **Actualités (`NewsWorkspace`)** :
-  - Fil international issu du flux RSS France 24, avec recherche, filtres (pays, région, catégorie, favoris), tri chronologique et fiches détaillées reliées au globe.
-  - Sur grand écran, le panneau d'actualités s'affiche sur la droite en laissant le globe visible.
-- **Ma veille (`WatchWorkspace`)** :
-  - Suivi personnalisé par pays, régions, thèmes et organisations, enregistrement d'événements, historique d'actions et préférences de notifications (stockés dans `localStorage` sous `worldscope-watch-preferences-v1`).
+### 2.2 Pipeline d'actualités
+1. Lecture de 53 flux (35 titres de presse, 13 institutions, 5 ONG ; `server/sources.ts`).
+2. Géolocalisation par un gazetteer local de 203 pays et territoires (noms, gentilés, villes, zones, acteurs).
+3. Catégorisation par mots-clés : Diplomatie, Humanitaire, Sécurité, Politique, Économie, Environnement, Autre.
+4. Regroupement des articles par événement, y compris entre français et anglais.
+5. Niveau de recoupement : source unique, source institutionnelle ou plusieurs éditeurs indépendants (les flux d'un même groupe ne se corroborent pas).
 
-### 2.2 INTERNATIONAL LAW
-- **Organisations (`OrganizationsWorkspace` + `organizations.ts`)** :
-  - 13 fiches institutionnelles (ONU, UE, UA, OTAN, OMC, CIJ, CPI, Conseil de l'Europe, ASEAN, OEA, OMS, UNESCO, OSCE) avec 8 onglets (`Présentation`, `Missions`, `Membres`, `Institutions`, `Textes fondateurs`, `Publications`, `Décisions`, `Actualités`) et liens vers les registres officiels.
-- **Bibliothèque juridique (`LegalLibraryWorkspace` + `legalLibrary.ts`)** :
-  - 15 textes et instruments majeurs répartis sur 8 matières du droit international (Charte de l'ONU, Statut de la CIJ, Conventions de Vienne 1969 et 1986, Conventions de Genève 1949 et Protocoles I & II, PIDCP, PIDESC, CNUDM, Statut de Rome, Convention sur le génocide, Articles de la CDI sur la responsabilité de l'État, Déclaration de Manille, Convention de La Haye de 1907).
-  - Recherche avancée (matière, institution, nature/statut, plage d'années, tri), articles clés, décisions de justice associées (CIJ, CPI, TIDM) et ponts vers les pays, organisations et événements du flux.
+Conservation en mémoire : 7 jours pour la presse, 21 jours pour les institutions et ONG.
 
-### 2.3 ACADEMY
-- **WorldScope Academy (`AcademyWorkspace` + `academyData.ts`)** :
-  - Espace universitaire comprenant : accueil, fiches juridiques par matière, flashcards avec répétition espacée, 10 QCM corrigés et sourcés, 3 études de cas (1 affaire réelle + 2 hypothèses pédagogiques fictives), questions de réflexion, parcours « Événement & droit », bibliothèque personnelle de favoris et suivi de progression local (`worldscope-academy-v1`).
+### 2.3 Espaces
+Navigation : **World Monitor**, **International Law**, **Academy** et **Système** ; recherche globale (`⌘K` / `Ctrl+K` ou `/`), raccourcis `g` puis une lettre, aide `?`.
+
+| Page | Contenu |
+| --- | --- |
+| Monde | Globe 3D (`react-globe.gl`) ou carte 2D (Leaflet), filtres catégorie / texte / période / nombre de sources, 5 calques, chronologie, tendances, fiche de sélection. 10 passages maritimes documentés |
+| Dossier pays | Onglets Vue d'ensemble, Institutions, Économie & société, Déplacements, Actualités, Diplomatie & organisations, Histoire, Droit, Sources |
+| Actualités | Liste filtrable, fiche événement (articles, chronologie, pays, repères juridiques, événements similaires) |
+| Briefing | Revue de presse (à la une, suivis, aléas majeurs, par région et par thème), export Markdown |
+| Ma veille | Suivis (pays, régions, organisations, mots-clés), enregistrements et notes, historique, notifications, export CSV / Markdown, sauvegarde et restauration JSON |
+| Comparateur | Jusqu'à 7 pays sur 19 indicateurs de la Banque mondiale |
+| Organisations | 37 fiches, comparaison de deux organisations, appartenances par pays |
+| Bibliothèque | 47 textes, 13 matières, articles clés, décisions (CIJ, CPI, Cour européenne des droits de l'homme, TIDM), frise, favoris, notes, export JSON |
+| Academy | 10 onglets : tableau de bord, 13 parcours, fiches, flashcards (variante SM-2), 133 QCM, examen, 24 études de cas (18 affaires réelles, 6 hypothèses fictives), glossaire de 140 termes, événement & droit, ma bibliothèque |
+| Sources & état | Méthodologie, état de chaque source, construction d'un flux RSS filtré |
 
 ---
 
@@ -67,97 +72,105 @@ L'interface adopte une esthétique **« Revue d'analyse / Think Tank éditorial 
 - **Texte secondaire (ardoise)** : `--secondary: #64615c`
 - **Accents cartographiques** :
   - Sécurité / Conflits : `--safety: #c83e37`
-  - Droit & Sanctions : `#1B365D`
+  - Droit : `--law: #1b365d`
   - Humanitaire : `--humanitarian: #d9822b`
-  - Environnement / Territoires & Détroits : `--environment: #3a7d8c`
+  - Environnement / Territoires : `--environment: #3a7d8c`
   - Neutre : `--neutral: #787570`
+- **Focus clavier** : `--focus: #356e85`
 - **Typographie** :
   - Titres éditoriaux & wordmark : `--editorial-serif` (`Newsreader`, `Source Serif 4`, Georgia, serif)
   - Navigation & corps de texte : `--interface-sans` (`IBM Plex Sans`, Inter, DM Sans, sans-serif)
   - Chiffres, compteurs, dates & raccourcis : `--data-mono` (`IBM Plex Mono`, JetBrains Mono, monospace)
 
 ### Mise en page
-- Grille à 3 colonnes sur grand écran :
-  1. **Sidebar gauche** (252 px, repliable via une poignée latérale).
-  2. **Zone centrale** : barre supérieure de filtres/calques/période + globe 3D réaliste sur fond papier `#f8f7f4`.
-  3. **Colonne droite** : Flux de veille & Tendances (260 px), Dossier pays (260 px) ou panneau Actualités (306 px).
-- Responsive tablette/mobile : tiroir de navigation mobile, barre de filtres défilante sur une ligne, flux/dossier affiché sous le globe sur les écrans étroits.
+- Grand écran :
+  1. **Barre latérale gauche** (244 px, repliable à 61 px).
+  2. **Zone centrale** : page active ; sur Monde, barre de filtres et carte.
+  3. **Colonne droite** (Monde) : tendances, pays ou dossier (304 px, 268 px sous 1120 px, élargie pour un dossier).
+- Mobile : barre d'onglets en bas, menu en tiroir, colonne droite sous la carte.
 
 ---
 
 ## 4. Stack technique et structure du dépôt
 
 ### Technologies
-- **Framework** : React 19 + TypeScript (`~7.1.2`)
-- **Bundler** : Vite 8 (`vite.config.ts`)
-- **Visualisation 3D & cartographie** : `react-globe.gl`, `leaflet` / `react-leaflet`, `recharts`
+- **Front** : React 19, TypeScript (`~7.1.2`), Vite 8, CSS sans framework
+- **Cartographie et graphiques** : `react-globe.gl`, `leaflet` / `react-leaflet`, `recharts`
+- **Serveur** : Node.js 24.2+ (`node:http`), `fast-xml-parser`
 - **Icônes** : `lucide-react`
-- **Linting** : `oxlint`
+- **Qualité** : Vitest (logique serveur et front), Oxlint, Prettier, GitHub Actions
+- **Déploiement** : `Dockerfile` en deux étapes, image `node:24-alpine`, contrôle de santé sur `/api/health`
 
-### Scripts npm
-```bash
-npm install      # Installer les dépendances
-npm run dev      # Serveur de développement Vite (http://localhost:5173)
-npm run build    # Vérification TypeScript (tsc -b) + build production (vite build)
-npm run preview  # Prévisualisation du build avec proxy RSS actif
-npm run lint     # Analyse statique avec oxlint
-```
+Les scripts, variables d'environnement et endpoints sont décrits dans le [README](./README.md).
 
 ### Arborescence des fichiers clés
 ```text
 .
 ├── index.html
-├── package.json
-├── vite.config.ts                 # Proxy /api/news/france24 -> https://www.france24.com/fr/rss
-├── CONTEXT.md                     # Ce document de contexte
-├── README.md                      # Présentation rapide et démarrage
+├── vite.config.ts            # Branche l'API sur Vite (dev et preview)
+├── Dockerfile
+├── .github/workflows/ci.yml
+├── public/                   # Manifeste, service worker, icônes, geo/ (frontières et textures)
+├── server/
+│   ├── index.ts              # Serveur de production (statique + API)
+│   ├── api.ts                # Routes, limitation de débit, compression, ETag
+│   ├── http.ts               # Requêtes sortantes, cache, état des sources
+│   ├── sources.ts            # Liste des flux
+│   ├── news.ts / parse.ts    # Collecte et lecture des flux, événements, RSS de sortie
+│   ├── cluster.ts / lexicon.ts / categorize.ts / text.ts
+│   ├── geo.ts / gazetteer.ts # Géolocalisation
+│   ├── countries.ts          # Dossiers pays et comparaison
+│   └── hazards.ts            # Aléas naturels
 └── src/
-    ├── main.tsx                   # Point d'entrée React
-    ├── index.css                  # Base CSS globale
-    ├── App.tsx                    # Shell principal, navigation 3 espaces, recherche globale ⌘K, colonne veille
-    ├── App.css / AppShell.css     # Styles historiques et socle commun
-    ├── EditorialShell.css         # Direction artistique éditoriale, grille 3 colonnes, responsive
-    ├── GlobeExplorer.tsx          # Globe 3D, GeoJSON frontières, filtres, calques, caméra et zoom
-    ├── CountryDossier.tsx         # Fiche pays (9 onglets), API Banque mondiale, Wikidata SPARQL, comparateur
-    ├── data.ts                    # Pays suivis de démonstration et données de démo
-    ├── NewsWorkspace.tsx / .css   # Espace Actualités (flux France 24, favoris, fiche article)
-    ├── WatchWorkspace.tsx / .css  # Espace Ma veille (suivis personnalisés, localStorage)
-    ├── OrganizationsWorkspace.tsx / .css + organizations.ts   # Répertoire de 13 organisations internationales
-    ├── LegalLibraryWorkspace.tsx / .css + legalLibrary.ts     # Bibliothèque de 15 textes juridiques
-    ├── AcademyWorkspace.tsx / .css + academyData.ts           # WorldScope Academy (fiches, flashcards, QCM, cas)
-    └── news/
-        ├── types.ts               # Types NewsEvent / NewsProvider
-        ├── france24Provider.ts    # Lecteur RSS France 24 + géolocalisation + catégorisation
-        └── demoProvider.ts        # Fournisseur de démonstration
+    ├── main.tsx / App.tsx    # Entrée, shell, service worker
+    ├── api/                  # Types partagés et client
+    ├── lib/                  # Routage, stockage, veille, formats
+    ├── shell/                # Barre latérale, recherche globale, raccourcis, mobile
+    └── features/
+        ├── world/            # Globe, carte 2D, filtres, tendances
+        ├── country/          # Dossier pays et comparateur
+        ├── news/             # Actualités, briefing, veille, sources
+        ├── law/              # Organisations et bibliothèque juridique
+        └── academy/          # Academy et ses contenus
 ```
 
 ---
 
-## 5. Sources de données externes et proxy
+## 5. Sources de données externes
 
-| Source | Usage | Mécanisme |
+| Source | Usage | Accès |
 | --- | --- | --- |
-| **France 24 RSS** (`https://www.france24.com/fr/rss`) | Flux d'actualités internationales, marqueurs du globe, tendances 7j | Proxy Vite `/api/news/france24` défini dans `vite.config.ts` (actif en `dev` et `preview`) |
-| **Natural Earth GeoJSON** (`ne_110m_admin_0_countries.geojson`) | Polygones de sélection et couche de lignes des frontières | `fetch` direct côté client dans `GlobeExplorer.tsx` |
-| **World Bank API v2** (`api.worldbank.org/v2`) | Liste mondiale des pays, capitale, région, revenu, indicateurs économiques et population | `fetch` direct côté client dans `CountryDossier.tsx` et `france24Provider.ts` |
-| **Wikidata SPARQL** (`query.wikidata.org/sparql`) | Institutions, langues, monnaies, relations diplomatiques, organisations et chronologie | `fetch` direct côté client dans `CountryDossier.tsx` |
-| **Textes juridiques & organisations** | Corpus de droit international et répertoire institutionnel | Données locales curées (`src/legalLibrary.ts`, `src/organizations.ts`) avec liens vers les sites officiels |
+| Flux RSS de 53 sources (France 24, RFI, Le Monde, BBC, ONU, UE, CICR, etc.) et API des actualités de l'OMS | Actualités | Serveur |
+| USGS, GDACS, NASA EONET | Séismes, alertes et aléas naturels | Serveur |
+| Banque mondiale (API v2) | Liste des pays, 19 indicateurs | Serveur |
+| Wikidata (SPARQL) | Institutions, langues, monnaies, relations, organisations, chronologie | Serveur |
+| Wikipédia (résumés en français) | Présentation du pays | Serveur |
+| HCR (statistiques) | Réfugiés, demandeurs d'asile, déplacés internes | Serveur |
+| Frankfurter | Taux de change | Serveur |
+| Natural Earth et textures du globe | Frontières et fond 3D | Fichiers locaux (`public/geo/`) |
+| Tuiles CARTO / OpenStreetMap | Fond de la carte 2D | Navigateur |
+| Google Fonts | Typographie | Navigateur |
+| Textes, organisations, contenus Academy, passages maritimes | Corpus curé avec liens officiels | Données locales (`src/features/`) |
+
+Les images d'articles sont chargées par le navigateur depuis les sites des éditeurs.
 
 ---
 
-## 6. État actuel, correctifs récents et points d'attention
+## 6. Limites connues et pistes
 
-### Correctifs récents déjà appliqués
-- Refonte complète en direction artistique éditoriale 3 colonnes (`EditorialShell.css`).
-- Réduction de la colonne droite de veille à `260px` (`244px` sous `1180px`) et synchronisation du flux de veille avec les filtres actifs du globe (catégorie, période, calques).
-- Déplacement de la fiche pays (`CountryDossier`) dans la colonne droite afin de ne pas recouvrir le pays cliqué sur le globe ; suppression des emojis de drapeau dans les titres de fiches pays.
-- Séparation des frontières des pays sur une couche de lignes GeoJSON indépendante (`boundaryPaths`) pour éviter les artefacts visuels au clic.
-- Correction de la barre supérieure responsive sur mobile et tablette.
-- Renforcement de la limite de zoom rapproché sur le globe (`controls.minDistance = radius * 2.55` dans `src/GlobeExplorer.tsx`).
+### Limites
+- Le classement automatique peut se tromper : regroupement abusif, pays manqué, catégorie discutable.
+- La couverture dépend des flux disponibles (français et anglais seulement) ; ce n'est pas une archive.
+- Cache et historique des événements sont en mémoire : ils repartent de zéro au redémarrage, et la limitation de débit vaut par instance.
+- Les données utilisateur ne sont pas synchronisées entre appareils (sauvegarde JSON manuelle depuis Ma veille).
+- Les notifications ne partent que lorsque l'application est ouverte (pas de push).
+- Les contenus juridiques, institutionnels et pédagogiques sont saisis à la main et doivent être revérifiés périodiquement.
+- Le paquet de la page Monde reste lourd (environ 2,1 Mo, 590 Ko gzippé, surtout Three.js) et déclenche l'avertissement de taille de Vite.
+- Les tests couvrent la logique, pas l'interface.
 
-### Points d'attention / pistes d'amélioration futures
-1. **Déploiement en production du proxy RSS** : le proxy `/api/news/france24` fonctionne avec `vite dev` et `vite preview`. Pour un déploiement statique (ex. GitHub Pages, Vercel, Netlify), il faudra une petite route proxy serverless ou un reverse-proxy pour éviter les restrictions CORS sur le flux RSS France 24.
-2. **Taille du bundle JavaScript** : `npm run build` passe sans erreur mais Vite émet un avertissement (`> 500 kB`, bundle actuel ~2,48 Mo non gzippé / ~703 Ko gzippé principalement à cause de Three.js / `react-globe.gl`). Un découpage par chargement paresseux (`React.lazy` / `manualChunks`) des espaces secondaires (Academy, Bibliothèque juridique, Organisations, Recharts) réduira le chargement initial.
-3. **Vérification visuelle du zoom du globe** : le dernier ajustement (`minDistance = radius * 2.55` dans `src/GlobeExplorer.tsx`) a été compilé avec succès ; il convient de confirmer le confort de zoom à la souris/trackpad dans le navigateur selon l'écran cible.
-4. **Métadonnées du projet** : `package.json` (`name`) et `index.html` (`<title>`) portent encore l'identifiant technique du dossier scratch initial (`2026-12-26-presente-toi-et-explique-brievement-f98a5b62`) et pourront être renommés en `worldscope` / `WorldScope — Global Affairs Monitor`.
-5. **Couverture de la recherche globale** : la recherche globale (`⌘K`) indexe actuellement les 5 fiches pays de démonstration (`demoCountries`) pour la catégorie « Pays », ainsi que l'ensemble du flux chargé, des organisations, des documents juridiques et des ressources Academy.
+### Pistes
+1. Persister l'archive des événements (fichier ou SQLite).
+2. Alléger le chargement de la page Monde (différer le globe 3D).
+3. Héberger les polices localement.
+4. Ajouter des tests d'interface sur les parcours principaux.
+5. Élargir les langues des flux et la couverture des régions peu représentées.

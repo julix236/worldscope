@@ -1,0 +1,190 @@
+.wt-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 10px 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.wt-tabs button {
+  flex: none;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--secondary);
+  font: 500 13px var(--interface-sans);
+  cursor: pointer;
+}
+.wt-tabs button[aria-current='page'] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+}
+.wt-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.wt-feed {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  align-items: start;
+}
+.wt-follow {
+  padding: 4px 20px 32px 24px;
+}
+.wt-panel {
+  max-width: 900px;
+  min-width: 0;
+  padding: 4px 24px 40px;
+}
+.wt-feed .wt-panel {
+  min-height: 100%;
+  border-left: 1px solid var(--line);
+}
+.wt-page h2 {
+  margin: 16px 0 10px;
+  font: 600 20px var(--editorial-serif);
+}
+.wt-page h3,
+.wt-themes legend {
+  margin: 14px 0 6px;
+  padding: 0;
+  color: var(--secondary);
+  font: 600 11px var(--interface-sans);
+}
+.wt-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.wt-panel-head h2 {
+  margin-right: auto;
+}
+.wt-page input:not([type='checkbox'], [type='file']),
+.wt-page textarea {
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 13px var(--interface-sans);
+}
+.wt-hint {
+  color: var(--secondary);
+  font-size: 12px;
+}
+.wt-chips,
+.wt-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+.wt-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 12px var(--interface-sans);
+  cursor: pointer;
+}
+.wt-chips small {
+  color: var(--secondary);
+  font: 11px var(--data-mono);
+}
+.wt-add {
+  margin-top: 12px;
+}
+.wt-add label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.wt-add label > span {
+  display: flex;
+  gap: 6px;
+}
+.wt-add input {
+  flex: 1;
+}
+.wt-note {
+  flex-basis: 100%;
+  padding-left: 80px;
+}
+.wt-note p {
+  margin: 0 0 6px;
+  color: var(--environment);
+}
+.wt-note textarea {
+  width: 100%;
+  resize: vertical;
+}
+.wt-option {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.wt-option span {
+  display: grid;
+}
+.wt-option small {
+  color: var(--secondary);
+  font-size: 11px;
+}
+.wt-file {
+  position: relative;
+}
+.wt-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.wt-file:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.wt-confirm {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--humanitarian);
+  background: var(--surface);
+}
+.wt-confirm button {
+  margin-right: 12px;
+}
+@media (max-width: 900px) {
+  .wt-tabs {
+    padding-inline: 10px;
+  }
+  .wt-feed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wt-follow,
+  .wt-panel {
+    padding-inline: 14px;
+  }
+  .wt-feed .wt-panel {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+  .wt-note {
+    padding-left: 0;
+  }
+}
+.wt-themes {
+  margin-top: 14px;
+}

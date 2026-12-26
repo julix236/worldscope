@@ -1,16 +1,17 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Connect, type Plugin } from 'vite'
+import { handleApi } from './server/api.ts'
 
-const france24Proxy = {
-  target: 'https://www.france24.com',
-  changeOrigin: true,
-  secure: true,
-  rewrite: () => '/fr/rss',
+const middleware: Connect.NextHandleFunction = (request, response, next) => {
+  handleApi(request, response).then((handled) => {
+    if (!handled) next()
+  }, next)
 }
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  server: { proxy: { '/api/news/france24': france24Proxy } },
-  preview: { proxy: { '/api/news/france24': france24Proxy } },
-})
+const api: Plugin = {
+  name: 'worldscope-api',
+  configureServer: (server) => void server.middlewares.use(middleware),
+  configurePreviewServer: (server) => void server.middlewares.use(middleware),
+}
+
+export default defineConfig({ plugins: [react(), api] })

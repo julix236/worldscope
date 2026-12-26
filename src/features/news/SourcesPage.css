@@ -1,0 +1,88 @@
+.so-page {
+  overflow: auto;
+}
+.so-sheet {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px 24px 56px;
+}
+.so-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.so-head h1 {
+  margin: 0;
+  font: 600 28px/1.15 var(--editorial-serif);
+}
+.so-head p {
+  margin: 4px 0 0;
+  color: var(--secondary);
+  font: 11px var(--data-mono);
+}
+.so-sheet h2 {
+  margin: 30px 0 8px;
+  font: 600 22px var(--editorial-serif);
+}
+.so-sheet h3 {
+  margin: 16px 0 4px;
+  font: 600 13px var(--interface-sans);
+}
+.so-table {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.so-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.so-table th,
+.so-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.so-table thead th {
+  color: var(--secondary);
+  font: 600 11px var(--interface-sans);
+}
+.so-table small {
+  display: block;
+  color: var(--secondary);
+  font-weight: 400;
+  font-size: 11px;
+}
+.so-ok {
+  color: #265560;
+}
+.so-ko {
+  color: var(--safety);
+}
+.so-feed code {
+  font: 12px var(--data-mono);
+  overflow-wrap: anywhere;
+}
+.so-method {
+  margin-top: 30px;
+  border-top: 1px solid var(--line);
+}
+.so-method p,
+.so-method li {
+  max-width: 68ch;
+}
+@media (max-width: 560px) {
+  .so-sheet {
+    padding-inline: 14px;
+  }
+  .so-table th,
+  .so-table td {
+    padding: 6px;
+    font-size: 11px;
+  }
+}
