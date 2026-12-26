@@ -24,7 +24,7 @@ export function Economy({ detail }: { detail: CountryDetail }) {
                   <Chart
                     label={`${item.label}, évolution`}
                     data={[...item.points].sort((a, b) => a.year - b.year)}
-                    lines={[{ key: 'value', name: item.label, color: '#1b365d' }]}
+                    lines={[{ key: 'value', name: item.label, color: 'var(--accent)' }]}
                     format={item.format}
                     height={130}
                   />

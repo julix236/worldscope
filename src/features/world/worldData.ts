@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { CountryRef, CountrySummary, Hazard, HazardKind, NewsCategory, NewsEvent } from '../../api/types'
 import { fold } from '../../lib/format'
 import type { MaritimeChokepoint } from './chokepoints'
@@ -77,14 +78,16 @@ export const NEWS_CATEGORIES: NewsCategory[] = [
 ]
 
 export const CATEGORY_COLORS: Record<NewsCategory, string> = {
-  Sécurité: '#c83e37',
-  Diplomatie: '#1b365d',
-  Humanitaire: '#d9822b',
-  Politique: '#6e527d',
-  Économie: '#3f6a58',
-  Environnement: '#3a7d8c',
-  Autre: '#787570',
+  Sécurité: '#b3261e',
+  Diplomatie: '#2457a6',
+  Humanitaire: '#c2700f',
+  Politique: '#6b4791',
+  Économie: '#27704a',
+  Environnement: '#1f7787',
+  Autre: '#737c8c',
 }
+
+export const tagStyle = (color: string) => ({ '--tag': color }) as CSSProperties
 
 export const HAZARD_META: Record<HazardKind, { label: string; color: string }> = {
   earthquake: { label: 'Séisme', color: '#9e382e' },
@@ -94,7 +97,7 @@ export const HAZARD_META: Record<HazardKind, { label: string; color: string }> =
   volcano: { label: 'Volcan', color: '#8a3524' },
   drought: { label: 'Sécheresse', color: '#a67b2e' },
   storm: { label: 'Tempête', color: '#4c5f78' },
-  other: { label: 'Aléa naturel', color: '#6b6760' },
+  other: { label: 'Aléa naturel', color: '#5f6979' },
 }
 
 export const SEVERITY_META = {
@@ -190,7 +193,7 @@ export function clusterEvents(events: NewsEvent[], nowMs = Date.now()): EventClu
       count: sorted.length,
       sourceCount: Math.max(sourceIds.size, sorted[0].sources.length, 1),
       dominantCategory,
-      color: CATEGORY_COLORS[dominantCategory] ?? latest.color ?? '#787570',
+      color: CATEGORY_COLORS[dominantCategory] ?? latest.color ?? '#737c8c',
       latestAt: latest.publishedAt,
       hasRecent: Date.parse(latest.publishedAt) >= recentCutoff,
     })
@@ -271,7 +274,7 @@ export function computeTrends(
       const prevTheme = currentThemes.get(event.category)
       currentThemes.set(event.category, {
         label: event.category,
-        color: CATEGORY_COLORS[event.category] ?? '#787570',
+        color: CATEGORY_COLORS[event.category] ?? '#737c8c',
         count: (prevTheme?.count ?? 0) + 1,
       })
     } else {
@@ -289,7 +292,7 @@ export function computeTrends(
         currentCountries.set(key, {
           label: ref.name,
           iso3: key,
-          color: prev?.color ?? CATEGORY_COLORS[event.category] ?? '#787570',
+          color: prev?.color ?? CATEGORY_COLORS[event.category] ?? '#737c8c',
           count: (prev?.count ?? 0) + 1,
         })
       } else {

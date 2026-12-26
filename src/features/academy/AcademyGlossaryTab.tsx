@@ -64,7 +64,7 @@ export function AcademyGlossaryTab({
       <header className="academy-view-head">
         <div>
           <span className="academy-kicker">
-            LEXIQUE UNIVERSITAIRE · {glossaryTerms.length} TERMES · {latinCount} LOCUTIONS LATINES
+            {glossaryTerms.length} termes, dont {latinCount} locutions latines
           </span>
           <h2>Glossaire de droit international</h2>
           <p>

@@ -34,7 +34,6 @@ export function AcademySheetsTab({ store, initialMatter }: { store: AcademyStore
     <div className="academy-view">
       <header className="academy-view-head">
         <div>
-          <span className="academy-kicker">SYNTHÈSES DE RÉVISION</span>
           <h2>Fiches par matière ({filteredDocs.length})</h2>
           <p>
             Chaque fiche synthétise le texte officiel, son statut exact et ses articles pivots. Vous pouvez imprimer ou

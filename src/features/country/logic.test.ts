@@ -1,3 +1,4 @@
+import { formatPosition } from '../../lib/format'
 import { describe, expect, it } from 'vitest'
 import type { ComparePayload, CountryDetail, CountrySummary, Series } from '../../api/types'
 import {
@@ -169,5 +170,12 @@ describe('rattachements', () => {
   it('ne confond pas Niger et Nigeria', () => {
     expect(mentions(['Affaire du Nigeria'], 'Niger')).toBe(false)
     expect(mentions(['Frontière (Niger)'], 'Niger')).toBe(true)
+  })
+})
+
+describe('formatPosition', () => {
+  it('arrondit au degré et nomme les hémisphères', () => {
+    expect(formatPosition(46.2, 2.4)).toBe('46° N, 2° E')
+    expect(formatPosition(-14.6, -57.9)).toBe('15° S, 58° O')
   })
 })

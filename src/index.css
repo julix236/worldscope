@@ -14,6 +14,7 @@ body {
   color: var(--ink);
   font-family: var(--interface-sans);
   font-synthesis: none;
+  font-variant-numeric: tabular-nums;
   text-rendering: optimizeLegibility;
 }
 button,
@@ -21,6 +22,7 @@ input,
 select,
 textarea {
   font: inherit;
+  border-radius: 0;
 }
 button {
   color: inherit;
@@ -31,7 +33,7 @@ a {
   text-decoration: none;
 }
 ::selection {
-  background: #eae5d8;
+  background: var(--accent-line);
 }
 button:focus-visible,
 a:focus-visible,

@@ -15,7 +15,7 @@ import {
 } from './logic'
 import { Chart, Empty, Skeleton, SourceLine } from './ui'
 
-const COLORS = ['#1b365d', '#c83e37', '#3a7d8c', '#d9822b', '#6b4e8e', '#5c7a29', '#141413']
+const COLORS = ['#2f55a4', '#c0342c', '#12808f', '#b4571c', '#7e3f9d', '#1f7a52', '#101828']
 
 const select = (codes: readonly string[]) =>
   navigate('comparateur', undefined, codes.length ? { pays: codes.join(',') } : undefined)
@@ -263,20 +263,21 @@ export function Comparator() {
     <div className="cty-compare">
       <header className="cty-compare-head">
         <div>
-          <span className="cty-overline">Données publiques</span>
           <h2>Comparateur de pays</h2>
           <p>Chaque valeur est accompagnée de son année d’observation.</p>
         </div>
-        <div className="cty-actions">
-          <button type="button" className="cty-btn" disabled={!codes.length} onClick={copyLink}>
-            <Link2 size={13} />
-            Copier le lien
-          </button>
-          <button type="button" className="cty-btn" disabled={!data?.countries.length} onClick={exportCsv}>
-            <Download size={13} />
-            Exporter en CSV
-          </button>
-        </div>
+        {codes.length > 0 && (
+          <div className="cty-actions">
+            <button type="button" className="cty-btn" onClick={copyLink}>
+              <Link2 size={13} />
+              Copier le lien
+            </button>
+            <button type="button" className="cty-btn" disabled={!data?.countries.length} onClick={exportCsv}>
+              <Download size={13} />
+              Exporter en CSV
+            </button>
+          </div>
+        )}
         <p className="cty-note" role="status">
           {copied}
         </p>

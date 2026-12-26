@@ -4,18 +4,20 @@ import type { NewsEvent } from '../../api/types'
 import { downloadFile, formatDateTime } from '../../lib/format'
 import { href, navigate, useRoute } from '../../lib/router'
 import { useWatch } from '../../lib/watch'
+import { CATEGORY_COLORS, SEVERITY_META, tagStyle } from '../world/worldData'
 import { briefingMarkdown, buildBriefing, type Section } from './briefingLogic'
 import './NewsWorkspace.css'
 import './Briefing.css'
 
 function Story({ event }: { event: NewsEvent }) {
   return (
-    <article className="bf-story">
+    <article className="bf-story" style={tagStyle(CATEGORY_COLORS[event.category])}>
       <h3 lang={event.lang}>
         <a href={href('actualites', event.id)}>{event.title}</a>
       </h3>
       <p lang={event.lang}>{event.summary}</p>
       <p className="nw-meta">
+        <b className="ws-tag">{event.category}</b>
         <span>{event.verification.status}</span>
         <time dateTime={event.publishedAt}>{formatDateTime(event.publishedAt)}</time>
         {event.articles.slice(0, 4).map((article) => (
@@ -35,7 +37,15 @@ function Columns({ title, sections }: { title: string; sections: Section[] }) {
       <h2>{title}</h2>
       <div className="bf-columns">
         {sections.map((section) => (
-          <div key={section.title}>
+          <div
+            key={section.title}
+            data-region={section.title}
+            style={
+              section.title in CATEGORY_COLORS
+                ? tagStyle(CATEGORY_COLORS[section.title as NewsEvent['category']])
+                : undefined
+            }
+          >
             <h3>{section.title}</h3>
             <ul>
               {section.events.map((event) => (
@@ -156,8 +166,10 @@ export function Briefing() {
                   {hazard.title}
                 </a>
                 <small>
-                  {hazard.severity === 'critical' ? 'Critique' : 'Alerte'} · {hazard.source} ·{' '}
-                  {formatDateTime(hazard.at)}
+                  <b className="ws-tag" style={tagStyle(SEVERITY_META[hazard.severity].color)}>
+                    {hazard.severity === 'critical' ? 'Critique' : 'Alerte'}
+                  </b>{' '}
+                  {hazard.source} · {formatDateTime(hazard.at)}
                 </small>
               </li>
             ))}

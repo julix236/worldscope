@@ -53,11 +53,11 @@
 }
 .cty-dossier a,
 .cty-compare a {
-  color: #1b365d;
+  color: var(--accent);
 }
 .cty-dossier :focus-visible,
 .cty-compare :focus-visible {
-  outline: 2px solid #1b365d;
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 .cty-head {
@@ -84,8 +84,6 @@
 .cty-overline {
   color: var(--secondary);
   font: 11px var(--data-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .cty-actions,
 .cty-groups,
@@ -122,8 +120,8 @@
   background: var(--paper);
 }
 .cty-btn[aria-pressed='true'] {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--accent);
+  background: var(--accent);
   color: var(--surface);
 }
 .cty-btn:disabled {
@@ -152,7 +150,7 @@
   cursor: pointer;
 }
 .cty-tabs button[aria-selected='true'] {
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--accent);
   color: var(--ink);
 }
 .cty-body {
@@ -172,13 +170,12 @@
 .cty-figures {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 1px;
+  gap: 6px;
   margin: 0 0 8px;
-  border: 1px solid var(--line);
-  background: var(--line);
 }
 .cty-figures > div {
   padding: 8px;
+  border: 1px solid var(--line);
   background: var(--surface);
 }
 .cty-figures dt {
@@ -375,7 +372,7 @@
   border-radius: 3px;
 }
 .cty-search:focus-within {
-  border-color: var(--ink);
+  border-color: var(--accent);
 }
 .cty-compare .cty-search input:focus-visible {
   outline: 0;
@@ -472,6 +469,7 @@
   body:has(> .cty-print) {
     height: auto !important;
     overflow: visible !important;
+    background: #fff !important;
   }
   body:has(> .cty-print) > :not(.cty-print) {
     display: none !important;

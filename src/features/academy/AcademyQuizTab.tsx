@@ -98,7 +98,6 @@ export function AcademyQuizTab({ store, initialMatter }: { store: AcademyStore; 
     <div className="academy-view">
       <header className="academy-view-head">
         <div>
-          <span className="academy-kicker">ENTRAÎNEMENT · {academyQuestions.length} QUESTIONS SOURCÉES</span>
           <h2>QCM configurable</h2>
           <p>
             Configurez la matière, la difficulté et la longueur de votre série. L’ordre des questions et des choix de
@@ -282,7 +281,7 @@ export function AcademyQuizTab({ store, initialMatter }: { store: AcademyStore; 
         <section className="academy-summary-view">
           <div className="academy-summary-hero">
             <Award size={28} />
-            <span className="academy-kicker">SÉRIE TERMINÉE</span>
+            <span className="academy-kicker">Série terminée</span>
             <h3>
               {summary.correct} / {summary.total} ({summary.percent} %)
             </h3>

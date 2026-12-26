@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import { useApi, useCountries, useNews } from '../../api/client'
 import type { CountryDetail } from '../../api/types'
-import { downloadFile } from '../../lib/format'
+import { downloadFile, formatPosition } from '../../lib/format'
 import { navigate } from '../../lib/router'
 import { useWatch } from '../../lib/watch'
 import { Economy } from './EconomyTab'
@@ -90,12 +90,15 @@ export function CountryDossier({ iso3, onClose }: { iso3: string; onClose: () =>
     >
       <header className="cty-head">
         <div>
-          <span className="cty-overline">Dossier pays · {iso3}</span>
           <h2>{country?.name ?? iso3}</h2>
           {country && (
             <p>
               {country.region}
-              {country.capital && ` · Capitale : ${country.capital}`}
+              {' · '}
+              {country.capital && ` Capitale : ${country.capital}. `}
+              {country.lat !== undefined && country.lng !== undefined && (
+                <i className="cty-position">Centre : {formatPosition(country.lat, country.lng)}</i>
+              )}
             </p>
           )}
         </div>

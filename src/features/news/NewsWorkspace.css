@@ -68,7 +68,7 @@
   background: var(--surface);
 }
 .nw-search:focus-within {
-  border-color: var(--ink);
+  border-color: var(--accent);
 }
 .nw-search input {
   width: 100%;
@@ -106,8 +106,8 @@
 }
 .nw-button[aria-pressed='true'],
 .nw-views button[aria-pressed='true'] {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--accent);
+  background: var(--accent);
   color: var(--surface);
 }
 .nw-icon-button {
@@ -185,7 +185,7 @@
 }
 .nw-row.is-selected {
   background: var(--paper);
-  box-shadow: inset 3px 0 var(--ink);
+  box-shadow: inset 3px 0 var(--accent);
 }
 .nw-row-main {
   display: flex;
@@ -258,8 +258,8 @@
   color: #265560;
 }
 .nw-badge-official {
-  border-color: #1b365d;
-  color: #1b365d;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .nw-more {
   padding: 14px;
@@ -389,7 +389,7 @@
 .nw-caution {
   margin: 0 0 8px;
   padding-left: 10px;
-  border-left: 2px solid #1b365d;
+  border-left: 2px solid var(--accent);
   color: var(--secondary);
 }
 @media (max-width: 900px) {
@@ -438,5 +438,40 @@
   .nw-timeline li {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
+  }
+}
+
+.nw-header,
+.nw-filters {
+  background: var(--surface);
+}
+.nw-header h1 {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+.nw-page .nw-row strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.nw-page .nw-row.is-selected {
+  background: var(--accent-soft);
+}
+.nw-detail h2 {
+  font-size: 24px;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+}
+.nw-unread {
+  color: var(--accent);
+}
+@media (min-width: 761px) {
+  .nw-page .nw-filters-toggle {
+    display: inline-flex;
+  }
+  /* Pays, catégorie, période et tri restent visibles ; les filtres experts sont derrière « Filtres ». */
+  .nw-selects:not(.is-open) select:is([aria-label='Région'], [aria-label='Source'], [aria-label='Langue']),
+  .nw-selects:not(.is-open) select[aria-label='Niveau de recoupement'] {
+    display: none;
   }
 }

@@ -1,4 +1,4 @@
-const VERSION = 'worldscope-v1'
+const VERSION = 'worldscope-v2'
 const SHELL = `${VERSION}-shell`
 const RUNTIME = `${VERSION}-runtime`
 const API = `${VERSION}-api`
@@ -102,7 +102,5 @@ self.addEventListener('fetch', (event) => {
     } else {
       event.respondWith(staleWhileRevalidate(request, SHELL))
     }
-  } else if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    event.respondWith(staleWhileRevalidate(request, RUNTIME))
   }
 })

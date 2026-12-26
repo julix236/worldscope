@@ -88,7 +88,7 @@ export function WorldTimeline({
           {isLive ? `Période ${period}` : formatDateTime(new Date(cutoffMs).toISOString())}
         </span>
         <code>
-          {visibleCount}/{totalCount}
+          {visibleCount} sur {totalCount}
         </code>
       </div>
     </div>

@@ -1,17 +1,78 @@
-/* Direction artistique « revue d'analyse » : les seules couleurs et polices de référence. */
+/* Poste de veille : base neutre froide, un seul accent, la couleur réservée au sens. */
+@font-face {
+  font-family: 'Plex';
+  font-weight: 100 700;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-sans-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Plex';
+  font-weight: 100 700;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-sans-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 :root {
-  --paper: #f8f7f4;
+  --paper: #f4f5f7;
   --surface: #fff;
-  --line: #e5e2dc;
-  --ink: #141413;
-  --secondary: #64615c;
-  --safety: #c83e37;
-  --law: #1b365d;
-  --humanitarian: #d9822b;
-  --environment: #3a7d8c;
-  --neutral: #787570;
-  --focus: #356e85;
-  --editorial-serif: 'Newsreader', 'Source Serif 4', Georgia, serif;
-  --interface-sans: 'IBM Plex Sans', Inter, 'DM Sans', sans-serif;
-  --data-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  --line: #dce0e6;
+  --ink: #101828;
+  --secondary: #505a6b;
+  --nav: #101a29;
+  --accent: #14539c;
+  --accent-soft: #eaf1f9;
+  --accent-line: #b9cde6;
+  --safety: #b3261e;
+  --law: var(--accent);
+  --humanitarian: #a85d0c;
+  --environment: #23707f;
+  --neutral: #737c8c;
+  --focus: #2b7de0;
+  --country: #27704a;
+  --interface-sans: 'Plex', 'IBM Plex Sans', system-ui, sans-serif;
+  --editorial-serif: var(--interface-sans);
+  --data-mono: var(--interface-sans);
+}
+
+/* Catégorie ou gravité : un carré de couleur à côté du libellé. */
+.ws-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font: 600 11px var(--interface-sans);
+}
+.ws-tag::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--tag, var(--neutral));
+}
+
+/* Même en-tête sur toutes les pages. Le préfixe body passe devant les feuilles chargées avec chaque page. */
+body :is(.nw-header, .wt-tabs, .org-header, .org-filters, .ll-header, .ll-filters) {
+  background: var(--surface);
+}
+body
+  :is(
+    .nw-header h1,
+    .org-header h1,
+    .ll-header h1,
+    .so-head h1,
+    .bf-head h1,
+    .cty-compare-head h2,
+    .academy-header-brand h1
+  ) {
+  margin: 0 0 2px;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+body :is(.bf-sheet h2, .so-sheet h2, .academy-view-head h2) {
+  font-size: 17px;
 }

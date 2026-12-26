@@ -1,7 +1,7 @@
 import { Anchor, ArrowUpRight, ExternalLink, Flame, MapPin, ShieldCheck, X } from 'lucide-react'
 import { formatDateTime, timeAgo } from '../../lib/format'
 import { navigate } from '../../lib/router'
-import { HAZARD_META, SEVERITY_META, type MapSelection } from './worldData'
+import { CATEGORY_COLORS, HAZARD_META, SEVERITY_META, tagStyle, type MapSelection } from './worldData'
 
 type WorldSelectionCardProps = {
   selection: MapSelection | null
@@ -38,7 +38,7 @@ export function WorldSelectionCard({ selection, onClose }: WorldSelectionCardPro
               <div className="wm-cluster-item" key={event.id}>
                 <div className="wm-cluster-item-meta">
                   <span className="wm-cat-tag">
-                    <i style={{ background: event.color }} />
+                    <i style={{ background: CATEGORY_COLORS[event.category] }} />
                     {event.category}
                   </span>
                   <span className={`wm-verif-pill wm-verif-${event.verification.level}`}>
@@ -83,16 +83,10 @@ export function WorldSelectionCard({ selection, onClose }: WorldSelectionCardPro
         <>
           <div className="wm-card-kicker">
             <Flame size={12} />
-            <span>ALÉA NATUREL · {HAZARD_META[selection.hazard.kind].label.toUpperCase()}</span>
+            <span>Aléa naturel : {HAZARD_META[selection.hazard.kind].label.toLowerCase()}</span>
           </div>
           <div className="wm-hazard-head">
-            <span
-              className="wm-severity-pill"
-              style={{
-                borderColor: SEVERITY_META[selection.hazard.severity].color,
-                color: SEVERITY_META[selection.hazard.severity].color,
-              }}
-            >
+            <span className="wm-severity-pill ws-tag" style={tagStyle(SEVERITY_META[selection.hazard.severity].color)}>
               {SEVERITY_META[selection.hazard.severity].label}
             </span>
             {selection.hazard.magnitude !== undefined && (
@@ -116,7 +110,7 @@ export function WorldSelectionCard({ selection, onClose }: WorldSelectionCardPro
         <>
           <div className="wm-card-kicker">
             <Anchor size={12} />
-            <span>PASSAGE MARITIME STRATÉGIQUE · {selection.chokepoint.region}</span>
+            <span>Passage maritime stratégique, {selection.chokepoint.region}</span>
           </div>
           <h3>{selection.chokepoint.name}</h3>
           <p className="wm-choke-summary">{selection.chokepoint.summary}</p>

@@ -1,5 +1,4 @@
-import { useMemo } from 'react'
-import { Flame, GraduationCap } from 'lucide-react'
+import { useEffect, useMemo, useRef } from 'react'
 import { navigate, useRoute } from '../../lib/router'
 import { legalMatters, type LegalMatter } from '../law/legalLibrary'
 import { AcademyCasesTab } from './AcademyCasesTab'
@@ -12,7 +11,7 @@ import { AcademyLibraryTab } from './AcademyLibraryTab'
 import { AcademyPathsTab } from './AcademyPathsTab'
 import { AcademyQuizTab } from './AcademyQuizTab'
 import { AcademySheetsTab } from './AcademySheetsTab'
-import { computeStreak, isCardDue } from './academyEngine'
+import { isCardDue } from './academyEngine'
 import { academyTabs, resolveAcademyTab } from './tabs'
 import { useAcademyStore } from './useAcademyStore'
 import './AcademyWorkspace.css'
@@ -23,6 +22,10 @@ export function AcademyWorkspace() {
   const route = useRoute()
   const store = useAcademyStore()
   const activeTab = resolveAcademyTab(route.id)
+  const tabsRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    tabsRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [activeTab])
 
   const rawMatter = route.params.get('matiere') ?? ''
   const initialMatter: LegalMatter | '' = legalMatterSet.has(rawMatter) ? (rawMatter as LegalMatter) : ''
@@ -31,36 +34,17 @@ export function AcademyWorkspace() {
     () => store.allCards.filter((card) => isCardDue(store.data.schedule[card.id])).length,
     [store.allCards, store.data.schedule],
   )
-  const streak = useMemo(() => computeStreak(store.data.activityByDay), [store.data.activityByDay])
 
   return (
     <section className="academy-workspace" aria-label="WorldScope Academy">
       <header className="academy-header">
         <div className="academy-header-brand">
-          <span className="academy-kicker">
-            <GraduationCap size={14} /> WORLDSCOPE · ACADEMY
-          </span>
-          <h1>WorldScope Academy</h1>
-          <p>
-            Espace universitaire de droit international : textes officiels, répétition espacée, QCM sourcés, examens
-            chronométrés et jurisprudence.
-          </p>
-        </div>
-
-        <div className="academy-header-metrics" aria-label="Synthèse rapide">
-          <button type="button" className="academy-metric-chip" onClick={() => navigate('academy', 'accueil')}>
-            <Flame size={14} />
-            <strong>{streak.current} j</strong>
-            <span>série</span>
-          </button>
-          <button type="button" className="academy-metric-chip" onClick={() => navigate('academy', 'flashcards')}>
-            <strong>{dueCount}</strong>
-            <span>cartes dues</span>
-          </button>
+          <h1>Academy</h1>
+          <p>Réviser le droit international à partir des textes officiels.</p>
         </div>
       </header>
 
-      <nav className="academy-tabs" aria-label="Sections Academy" role="tablist">
+      <nav ref={tabsRef} className="academy-tabs" aria-label="Sections Academy" role="tablist">
         {academyTabs.map((item) => {
           const Icon = item.icon
           const isActive = activeTab === item.slug
@@ -108,7 +92,7 @@ export function AcademyWorkspace() {
 
       <footer className="academy-footer">
         <span>Contenu pédagogique général · Sources officielles liées dans chaque module</span>
-        <span>Données enregistrées localement (worldscope-academy-v1)</span>
+        <span>Progression enregistrée dans ce navigateur</span>
       </footer>
     </section>
   )

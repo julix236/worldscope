@@ -50,7 +50,6 @@ export function AcademyPathsTab({ store, initialMatter }: { store: AcademyStore;
     <div className="academy-view">
       <header className="academy-view-head">
         <div>
-          <span className="academy-kicker">PROGRESSION GUIDÉE</span>
           <h2>Parcours d’apprentissage par matière</h2>
           <p>
             Chaque parcours suit un ordre universitaire : lecture des textes, vocabulaire juridique, ancrage par

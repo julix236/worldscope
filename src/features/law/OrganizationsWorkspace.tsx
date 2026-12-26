@@ -203,7 +203,6 @@ export function OrganizationsWorkspace() {
     >
       <header className="org-header">
         <div>
-          <span className="org-eyebrow">RÉPERTOIRE INSTITUTIONNEL · SOURCES OFFICIELLES</span>
           <h1>Organisations internationales</h1>
           <p>
             {organizations.length} institutions, alliances et juridictions internationales : composition complète datée,
@@ -376,9 +375,6 @@ export function OrganizationsWorkspace() {
                       <span className="org-type-badge">{activeOrg.type}</span>
                       <code className="org-acronym-tag">{activeOrg.acronym}</code>
                       {activeOrg.foundedYear && <span className="org-meta-tag">Fondée en {activeOrg.foundedYear}</span>}
-                      {activeOrg.membersAsOf && (
-                        <span className="org-meta-tag">Composition : {activeOrg.membersAsOf}</span>
-                      )}
                     </div>
                     <h2>{highlightText(activeOrg.name, query, 'org-mark')}</h2>
                     <p className="org-hq">
@@ -408,20 +404,9 @@ export function OrganizationsWorkspace() {
                     {tab === 'Présentation' && (
                       <>
                         <p className="org-lead">{highlightText(activeOrg.presentation, query, 'org-mark')}</p>
-                        <div className="org-overview-cards">
-                          <div>
-                            <span>Catégorie</span>
-                            <b>{activeOrg.type}</b>
-                          </div>
-                          <div>
-                            <span>Siège principal</span>
-                            <b>{activeOrg.headquarters}</b>
-                          </div>
-                          <div>
-                            <span>Composition ({activeOrg.membersAsOf ?? '2026'})</span>
-                            <b>{activeOrg.memberSummary}</b>
-                          </div>
-                        </div>
+                        <p className="org-composition">
+                          <b>Composition ({activeOrg.membersAsOf ?? '2026'}).</b> {activeOrg.memberSummary}
+                        </p>
 
                         {linkedDocuments.length > 0 && (
                           <section className="org-sub-section">

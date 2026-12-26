@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { formatDate, formatDateTime } from '../../lib/format'
 import { navigate } from '../../lib/router'
-import { academyQuestions, caseStudies, glossaryTerms } from './academyData'
+import { academyQuestions, glossaryTerms } from './academyData'
 import { buildActivityGrid, computeMatterMastery, computeStreak, identifyWeakPoints, isCardDue } from './academyEngine'
 import type { AcademyStore } from './useAcademyStore'
 
@@ -47,13 +47,6 @@ export function AcademyDashboardTab({ store }: { store: AcademyStore }) {
     <div className="academy-view">
       <section className="academy-hero">
         <div className="academy-hero-main">
-          <span className="academy-kicker">ESPACE UNIVERSITAIRE · DROIT INTERNATIONAL</span>
-          <h2>Réviser avec méthode, textes officiels à l’appui</h2>
-          <p>
-            {allCards.length} flashcards en répétition espacée, {academyQuestions.length} QCM sourcés,{' '}
-            {caseStudies.length} études de cas et {glossaryTerms.length} définitions juridiques. Toute votre progression
-            reste enregistrée localement sur cet appareil.
-          </p>
           <div className="academy-actions-row">
             <button
               type="button"
@@ -127,7 +120,6 @@ export function AcademyDashboardTab({ store }: { store: AcademyStore }) {
         <section className="academy-panel" aria-labelledby="academy-activity-title">
           <div className="academy-panel-head">
             <div>
-              <span className="academy-kicker">ASSIDUITÉ</span>
               <h3 id="academy-activity-title">Activité des 10 dernières semaines</h3>
             </div>
             <span className="academy-mono-muted">
@@ -166,7 +158,6 @@ export function AcademyDashboardTab({ store }: { store: AcademyStore }) {
         <section className="academy-panel" aria-labelledby="academy-weak-title">
           <div className="academy-panel-head">
             <div>
-              <span className="academy-kicker">PRIORITÉS DE RÉVISION</span>
               <h3 id="academy-weak-title">Points faibles à consolider</h3>
             </div>
           </div>
@@ -206,7 +197,6 @@ export function AcademyDashboardTab({ store }: { store: AcademyStore }) {
       <section className="academy-panel" aria-labelledby="academy-mastery-title">
         <div className="academy-panel-head">
           <div>
-            <span className="academy-kicker">PROGRESSION PAR DISCIPLINE</span>
             <h3 id="academy-mastery-title">Maîtrise par matière</h3>
           </div>
           <button type="button" className="academy-link-btn" onClick={() => navigate('academy', 'parcours')}>
@@ -253,7 +243,6 @@ export function AcademyDashboardTab({ store }: { store: AcademyStore }) {
         <section className="academy-panel" aria-labelledby="academy-exams-title">
           <div className="academy-panel-head">
             <div>
-              <span className="academy-kicker">ÉVALUATIONS</span>
               <h3 id="academy-exams-title">Derniers examens chronométrés</h3>
             </div>
             <button type="button" className="academy-link-btn" onClick={() => navigate('academy', 'examen')}>

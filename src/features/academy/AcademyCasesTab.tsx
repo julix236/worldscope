@@ -45,7 +45,7 @@ export function AcademyCasesTab({ initialMatter }: { initialMatter?: LegalMatter
       <header className="academy-view-head">
         <div>
           <span className="academy-kicker">
-            MÉTHODE & JURISPRUDENCE · {realCount} AFFAIRES RÉELLES · {hypoCount} HYPOTHÈSES FICTIVES
+            {realCount} affaires réelles, {hypoCount} hypothèses fictives
           </span>
           <h2>Études de cas et questions de réflexion</h2>
           <p>
@@ -188,7 +188,7 @@ export function AcademyCasesTab({ initialMatter }: { initialMatter?: LegalMatter
       <section className="academy-reflections-section" aria-labelledby="academy-reflections-title">
         <div className="academy-panel-head">
           <div>
-            <span className="academy-kicker">DISSERTATION & ORAL · {filteredReflections.length} SUJETS</span>
+            <span className="academy-kicker">{filteredReflections.length} sujets de dissertation et d’oral</span>
             <h3 id="academy-reflections-title">Questions de réflexion avec plan de réponse</h3>
           </div>
         </div>

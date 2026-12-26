@@ -1,18 +1,17 @@
 import { useState } from 'react'
-import {
-  AlertCircle,
-  ArrowUpRight,
-  ExternalLink,
-  Flame,
-  RefreshCw,
-  ShieldCheck,
-  TrendingDown,
-  TrendingUp,
-} from 'lucide-react'
-import type { Hazard, NewsCategory, NewsEvent, SourceStatus } from '../../api/types'
+import { AlertCircle, ArrowUpRight, ExternalLink, RefreshCw, ShieldCheck, TrendingDown, TrendingUp } from 'lucide-react'
+import type { Hazard, NewsCategory, NewsEvent } from '../../api/types'
 import { timeAgo } from '../../lib/format'
 import { navigate } from '../../lib/router'
-import { HAZARD_META, SEVERITY_META, type HistogramBucket, type TrendRow, type WorldPeriod } from './worldData'
+import {
+  CATEGORY_COLORS,
+  HAZARD_META,
+  SEVERITY_META,
+  tagStyle,
+  type HistogramBucket,
+  type TrendRow,
+  type WorldPeriod,
+} from './worldData'
 
 type SidebarTab = 'all' | 'feed' | 'trends' | 'hazards'
 
@@ -22,8 +21,6 @@ export type WorldSidebarProps = {
   totalNewsCount: number
   newsLoading: boolean
   newsError?: string
-  newsSources: SourceStatus[]
-  newsGeneratedAt?: string
   onReloadNews: () => void
   hazards: Hazard[]
   hazardsLoading: boolean
@@ -82,7 +79,7 @@ function MiniHistogram({ buckets, period }: { buckets: HistogramBucket[]; period
               width={barWidth}
               height={barHeight}
               rx={1}
-              fill={bucket.count > 0 ? '#1b365d' : '#e5e2dc'}
+              fill={bucket.count > 0 ? 'var(--accent)' : '#dce0e6'}
             >
               <title>{`${bucket.label} : ${bucket.count} événement${bucket.count > 1 ? 's' : ''}`}</title>
             </rect>
@@ -104,8 +101,6 @@ export function WorldSidebar({
   totalNewsCount,
   newsLoading,
   newsError,
-  newsSources,
-  newsGeneratedAt,
   onReloadNews,
   hazards,
   hazardsLoading,
@@ -123,7 +118,6 @@ export function WorldSidebar({
 }: WorldSidebarProps) {
   const [tab, setTab] = useState<SidebarTab>('all')
 
-  const okSources = newsSources.filter((source) => source.ok).length
   const showFeed = tab === 'all' || tab === 'feed'
   const showTrends = tab === 'all' || tab === 'trends'
   const showHazards = tab === 'all' || tab === 'hazards'
@@ -151,13 +145,7 @@ export function WorldSidebar({
         {showFeed && (
           <section className="wm-panel">
             <header className="wm-panel-head">
-              <div>
-                <span className="wm-eyebrow">
-                  <i /> FLUX DE VEILLE
-                </span>
-                <h2>Événements filtrés</h2>
-              </div>
-              <span className="wm-badge-mono">{events.length.toString().padStart(2, '0')}</span>
+              <h2>Derniers événements</h2>
             </header>
 
             {newsLoading && !events.length && (
@@ -204,7 +192,7 @@ export function WorldSidebar({
                   <article className="wm-feed-card" key={event.id}>
                     <div className="wm-feed-meta">
                       <span className="wm-cat-tag">
-                        <i style={{ background: event.color }} />
+                        <i style={{ background: CATEGORY_COLORS[event.category] }} />
                         {event.category}
                       </span>
                       <span
@@ -265,11 +253,7 @@ export function WorldSidebar({
         {showTrends && (
           <section className="wm-panel">
             <header className="wm-panel-head">
-              <div>
-                <span className="wm-eyebrow">TENDANCES</span>
-                <h2>Volume & variations</h2>
-              </div>
-              <span className="wm-badge-mono">{period.toUpperCase()}</span>
+              <h2>Tendances sur {period === '24h' ? '24 heures' : period === '7j' ? '7 jours' : '30 jours'}</h2>
             </header>
 
             {newsLoading && !totalNewsCount ? (
@@ -360,13 +344,7 @@ export function WorldSidebar({
         {showHazards && (
           <section className="wm-panel">
             <header className="wm-panel-head">
-              <div>
-                <span className="wm-eyebrow">
-                  <Flame size={10} /> ALÉAS EN COURS
-                </span>
-                <h2>Séismes, cyclones & alertes</h2>
-              </div>
-              <span className="wm-badge-mono">{hazards.length.toString().padStart(2, '0')}</span>
+              <h2>Aléas naturels en cours</h2>
             </header>
 
             {hazardsLoading && !hazards.length && (
@@ -399,7 +377,7 @@ export function WorldSidebar({
                   const meta = HAZARD_META[hazard.kind]
                   const sev = SEVERITY_META[hazard.severity]
                   return (
-                    <article className="wm-hazard-row" key={hazard.id}>
+                    <article className="wm-hazard-row" key={hazard.id} style={tagStyle(sev.color)}>
                       <div className="wm-hazard-meta">
                         <span className="wm-severity-dot" style={{ background: sev.color }} />
                         <span>{meta.label}</span>
@@ -415,7 +393,7 @@ export function WorldSidebar({
                         {hazard.title}
                       </button>
                       <div className="wm-hazard-foot">
-                        <span>{sev.label}</span>
+                        <span className="ws-tag">{sev.label}</span>
                         <a href={hazard.url} target="_blank" rel="noreferrer">
                           {hazard.source} <ExternalLink size={9} />
                         </a>
@@ -434,26 +412,6 @@ export function WorldSidebar({
           </section>
         )}
       </div>
-
-      <footer className="wm-sidebar-foot">
-        <span className="wm-source-dot" />
-        <div>
-          <span>
-            {newsSources.length
-              ? `${okSources}/${newsSources.length} sources actives`
-              : 'Flux institutionnels et presse'}
-            {newsGeneratedAt ? ` · ${timeAgo(newsGeneratedAt)}` : ''}
-          </span>
-          <div className="wm-foot-links">
-            <button type="button" onClick={() => navigate('sources')}>
-              État des sources
-            </button>
-            <button type="button" onClick={() => navigate('veille')}>
-              Ma veille
-            </button>
-          </div>
-        </div>
-      </footer>
     </aside>
   )
 }

@@ -66,8 +66,6 @@
   display: block;
   color: var(--secondary);
   font: 500 11px var(--interface-sans);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .shell-search-trigger {
@@ -105,8 +103,6 @@
   margin: 0 8px 5px;
   color: var(--secondary);
   font: 600 11px var(--interface-sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .shell-sidebar nav a,
 .shell-countries a {
@@ -128,7 +124,7 @@
   background: var(--paper);
 }
 .shell-sidebar a[aria-current='page'] {
-  background: #f1f0ec;
+  background: #eef0f3;
   font-weight: 600;
 }
 .shell-sidebar a small {
@@ -242,7 +238,7 @@
   color: var(--ink);
 }
 .shell-dialog::backdrop {
-  background: rgb(232 229 222 / 82%);
+  background: rgb(16 24 40 / 45%);
 }
 .shell-palette {
   width: min(640px, calc(100vw - 24px));
@@ -294,8 +290,6 @@
   margin: 10px 10px 4px;
   color: var(--secondary);
   font: 600 11px var(--interface-sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .shell-palette-results button {
   display: flex;
@@ -310,7 +304,7 @@
   cursor: pointer;
 }
 .shell-palette-results button[aria-selected='true'] {
-  background: #f1f0ec;
+  background: #eef0f3;
 }
 .shell-palette-results svg {
   flex: none;
@@ -336,7 +330,7 @@
 .shell-palette-results mark {
   background: none;
   color: inherit;
-  text-decoration: underline 2px var(--humanitarian);
+  text-decoration: underline 2px var(--accent);
   text-underline-offset: 3px;
 }
 .shell-palette-empty {
@@ -506,5 +500,77 @@
   }
   .shell-drawer :is(nav a, .shell-countries a) {
     min-height: 40px;
+  }
+}
+
+/* Navigation sombre, contenu clair. */
+.shell-rail,
+.shell-drawer {
+  border-color: var(--nav);
+  background: var(--nav);
+}
+.shell-sidebar {
+  color: #d3dae6;
+}
+.shell-wordmark {
+  font: 600 17px var(--interface-sans);
+  color: #fff;
+}
+.shell-sidebar .shell-wordmark small,
+.shell-sidebar h2,
+.shell-sidebar a small,
+.shell-countries p,
+.shell-status {
+  color: #93a0b4;
+}
+.shell-sidebar .shell-wordmark small {
+  font-weight: 400;
+}
+.shell-sidebar nav a svg {
+  color: #8d9bb0;
+}
+.shell-search-trigger,
+.shell-sidebar kbd {
+  border-color: #2b3a52;
+  background: #18263a;
+  color: #b4bfd0;
+}
+.shell-sidebar nav a:hover,
+.shell-countries a:hover,
+.shell-sidebar .shell-icon-button:hover {
+  background: #1a2940;
+  color: #fff;
+}
+.shell-sidebar a[aria-current='page'] {
+  background: #1f3150;
+  box-shadow: inset 3px 0 0 #6aa6f0;
+  color: #fff;
+}
+.shell-sidebar a[aria-current='page'] svg {
+  color: #6aa6f0;
+}
+.shell-countries,
+.shell-sidebar footer,
+.shell-collapsed .shell-rail nav section + section {
+  border-color: #223147;
+}
+.shell-sidebar .shell-icon-button {
+  color: #b4bfd0;
+}
+.shell-button {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.shell-button-quiet {
+  border-color: var(--line);
+  background: var(--surface);
+}
+.shell-palette-results button[aria-selected='true'] {
+  background: var(--accent-soft);
+}
+@media (max-width: 760px) {
+  .shell-tabs [aria-current='page'] {
+    border-top-color: var(--accent);
+    color: var(--accent);
   }
 }

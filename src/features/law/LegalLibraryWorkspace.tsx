@@ -297,7 +297,6 @@ export function LegalLibraryWorkspace() {
     >
       <header className="ll-header">
         <div>
-          <span className="ll-eyebrow">DROIT INTERNATIONAL · SOURCES PRIMAIRES & DÉPOSITAIRES</span>
           <h1>Bibliothèque juridique</h1>
           <p>
             {legalDocuments.length} traités, protocoles et textes de référence répartis en {legalMatters.length}{' '}
@@ -443,7 +442,6 @@ export function LegalLibraryWorkspace() {
               {filteredDocuments.length} instrument{filteredDocuments.length > 1 ? 's' : ''}
               {activeTokens.length > 0 ? ' · surlignage actif' : ''}
             </span>
-            <span>{viewMode === 'timeline' ? 'Chronologie' : 'Index'}</span>
           </div>
 
           {viewMode === 'timeline' ? (
@@ -539,9 +537,6 @@ export function LegalLibraryWorkspace() {
                   <span className={`ll-badge is-${documentNature(activeDoc)}`}>
                     {documentNatureLabel(documentNature(activeDoc))}
                   </span>
-                  {activeDoc.entryIntoForce && (
-                    <span className="ll-force-tag">En vigueur : {formatDate(activeDoc.entryIntoForce)}</span>
-                  )}
                 </div>
                 <h2>{highlightText(activeDoc.title, query)}</h2>
                 <p className="ll-doc-date">

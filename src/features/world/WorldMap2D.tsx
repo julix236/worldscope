@@ -128,32 +128,32 @@ export default memo(function WorldMap2D({
 
       if (isSelected) {
         return {
-          color: '#1b365d',
+          color: '#14539c',
           weight: 1.8,
-          fillColor: '#1b365d',
+          fillColor: '#14539c',
           fillOpacity: 0.28,
         }
       }
       if (isWatched) {
         return {
-          color: '#2f6a52',
+          color: '#27704a',
           weight: 1.5,
-          fillColor: choro ?? '#3f6a58',
+          fillColor: choro ?? '#27704a',
           fillOpacity: choro ? 0.5 : 0.24,
         }
       }
       if (choro) {
         return {
-          color: '#7a746c',
+          color: '#6b7484',
           weight: 0.7,
           fillColor: choro,
           fillOpacity: 0.65,
         }
       }
       return {
-        color: '#8e8a82',
+        color: '#868f9e',
         weight: 0.55,
-        fillColor: '#f8f7f4',
+        fillColor: '#f4f5f7',
         fillOpacity: 0.02,
       }
     }
@@ -227,7 +227,7 @@ export default memo(function WorldMap2D({
               center={[cp.lat, cp.lng]}
               radius={5.5}
               pathOptions={{
-                color: '#1b365d',
+                color: '#14539c',
                 weight: 1.5,
                 fillColor: '#ffffff',
                 fillOpacity: 0.95,

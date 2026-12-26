@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import type { NewsEvent } from '../../api/types'
 import { timeAgo } from '../../lib/format'
+import { CATEGORY_COLORS, tagStyle } from '../world/worldData'
 import { Badge, EventImage, SaveButton } from './parts'
 
 const countryLabel = (event: NewsEvent) =>
@@ -34,12 +35,16 @@ export function EventRow({
   }, [selected])
 
   return (
-    <li ref={ref} className={`nw-row${selected ? ' is-selected' : ''}${read ? ' is-read' : ''}`}>
+    <li
+      ref={ref}
+      className={`nw-row${selected ? ' is-selected' : ''}${read ? ' is-read' : ''}`}
+      style={tagStyle(CATEGORY_COLORS[event.category])}
+    >
       <button type="button" className="nw-row-main" aria-current={selected ? 'true' : undefined} onClick={onOpen}>
         <EventImage src={event.imageUrl} className="nw-thumb" />
         <span className="nw-row-text">
           <span className="nw-meta">
-            <b style={{ color: event.color }}>{event.category}</b>
+            <b className="ws-tag">{event.category}</b>
             <time dateTime={event.publishedAt}>{timeAgo(event.publishedAt)}</time>
             {!read && read !== undefined && <span className="nw-unread">Non lu</span>}
           </span>
@@ -47,7 +52,13 @@ export function EventRow({
           <span className="nw-meta">{countryLabel(event)}</span>
           <span className="nw-meta">
             <Badge event={event} />
-            <span>{event.sources.map((source) => source.name).join(', ')}</span>
+            <span>
+              {event.sources
+                .slice(0, 3)
+                .map((source) => source.name)
+                .join(', ')}
+              {event.sources.length > 3 && ` +${event.sources.length - 3}`}
+            </span>
           </span>
         </span>
       </button>

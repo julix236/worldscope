@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { useCountries, useHazards, useNews } from '../../api/client'
-import type { CountrySummary, Hazard, NewsCategory, NewsEvent, SourceStatus } from '../../api/types'
+import type { CountrySummary, Hazard, NewsCategory, NewsEvent } from '../../api/types'
 import { navigate, useRoute } from '../../lib/router'
 import { useStored } from '../../lib/storage'
 import { useWatch } from '../../lib/watch'
@@ -60,7 +60,6 @@ type WorldPrefs = {
 const PREFS_KEY = 'worldscope-world-prefs-v1'
 const EMPTY_EVENTS: NewsEvent[] = []
 const EMPTY_HAZARDS: Hazard[] = []
-const EMPTY_SOURCES: SourceStatus[] = []
 const DEFAULT_PREFS: WorldPrefs = {
   viewMode: '3d',
   period: '7j',
@@ -382,7 +381,7 @@ export function WorldMonitor() {
               aria-pressed={category === 'Toutes'}
               onClick={() => setCategory('Toutes')}
             >
-              <i className="wm-dot" style={{ background: '#787570' }} />
+              <i className="wm-dot" style={{ background: '#737c8c' }} />
               Toutes
               <code>{categoryCounts.total}</code>
             </button>
@@ -502,7 +501,7 @@ export function WorldMonitor() {
           </div>
         </header>
 
-        <div className={`wm-canvas-area ${effectiveView === '2d' ? 'wm-canvas-2d' : ''}`}>
+        <div className={`wm-canvas-area wm-canvas-${effectiveView}`}>
           {effectiveView === '3d' ? (
             <Suspense
               fallback={
@@ -560,13 +559,11 @@ export function WorldMonitor() {
 
           <div className="wm-status-strip">
             <span className="wm-status-dot" />
-            <span>{effectiveView === '3d' ? 'Globe 3D' : 'Carte 2D'}</span>
             {!webglAvailable && <span className="wm-status-note">Repli 2D (WebGL indisponible)</span>}
-            <i />
             <span>
               {news.loading && !allEvents.length
                 ? 'Chargement du flux…'
-                : `${visibleEvents.length} événement${visibleEvents.length > 1 ? 's' : ''} (${clusters.length} lieu${clusters.length > 1 ? 'x' : ''})`}
+                : `${visibleEvents.length} événement${visibleEvents.length > 1 ? 's' : ''} dans ${clusters.length} lieu${clusters.length > 1 ? 'x' : ''}`}
             </span>
             {prefs.layers.hazards && allHazards.length > 0 && (
               <>
@@ -624,13 +621,13 @@ export function WorldMonitor() {
           <WorldSelectionCard selection={selection} onClose={() => setSelection(null)} />
 
           <div className="wm-legend" aria-label="Légende cartographique">
-            <b>LÉGENDE</b>
+            <b>Légende</b>
             {prefs.layers.choropleth && maxCountryCount > 0 && (
               <span className="wm-legend-scale">
-                Densité 1 <i className="wm-scale-bar" /> {maxCountryCount}
+                Événements par pays : 1 <i className="wm-scale-bar" /> {maxCountryCount}
               </span>
             )}
-            {prefs.layers.news && <span className="wm-legend-hint">Taille = sources</span>}
+            {prefs.layers.news && <span className="wm-legend-hint">Taille des points : nombre de sources</span>}
             {prefs.layers.hazards && (
               <span>
                 <i className="wm-dot wm-dot-ring" /> Aléas
@@ -643,7 +640,7 @@ export function WorldMonitor() {
             )}
             {prefs.layers.watched && watchedIso3.size > 0 && (
               <span>
-                <i className="wm-dot" style={{ background: '#2f6a52' }} /> Suivis ({watchedIso3.size})
+                <i className="wm-dot" style={{ background: '#27704a' }} /> Suivis ({watchedIso3.size})
               </span>
             )}
           </div>
@@ -709,8 +706,6 @@ export function WorldMonitor() {
             totalNewsCount={allEvents.length}
             newsLoading={news.loading}
             newsError={news.error}
-            newsSources={news.data?.sources ?? EMPTY_SOURCES}
-            newsGeneratedAt={news.data?.generatedAt}
             onReloadNews={news.reload}
             hazards={allHazards}
             hazardsLoading={hazards.loading}

@@ -121,7 +121,6 @@ export function AcademyLibraryTab({ store }: { store: AcademyStore }) {
     <div className="academy-view">
       <header className="academy-view-head">
         <div>
-          <span className="academy-kicker">ESPACE PERSONNEL · STOCKAGE LOCAL</span>
           <h2>Ma bibliothèque et mes cartes</h2>
           <p>
             Retrouvez vos fiches, cartes et événements favoris, créez vos propres flashcards de cours et consultez votre
@@ -218,7 +217,6 @@ export function AcademyLibraryTab({ store }: { store: AcademyStore }) {
       <section className="academy-panel">
         <div className="academy-panel-head">
           <div>
-            <span className="academy-kicker">CARTES CRÉÉES PAR VOUS</span>
             <h3>Mes flashcards personnelles ({filteredCustomCards.length})</h3>
           </div>
           {data.customCards.length > 0 && (
@@ -373,7 +371,6 @@ export function AcademyLibraryTab({ store }: { store: AcademyStore }) {
       <section className="academy-panel">
         <div className="academy-panel-head">
           <div>
-            <span className="academy-kicker">JOURNAL LOCAL</span>
             <h3>
               <History size={15} /> Historique récent ({data.history.length})
             </h3>

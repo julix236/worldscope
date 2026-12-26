@@ -773,17 +773,17 @@ export function printLegalSheet(doc: LegalDocument): void {
 <meta charset="utf-8" />
 <title>${escapeHtml(doc.title)} — Fiche WorldScope Academy</title>
 <style>
-  body { font-family: Georgia, 'Times New Roman', serif; color: #141413; background: #fff; margin: 36px auto; max-width: 720px; line-height: 1.55; padding: 0 20px; }
-  .kicker { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #64615c; margin-bottom: 6px; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: #101828; background: #fff; margin: 36px auto; max-width: 720px; line-height: 1.55; padding: 0 20px; }
+  .kicker { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #505a6b; margin-bottom: 6px; }
   h1 { font-size: 24px; margin: 0 0 8px; line-height: 1.25; }
-  .meta { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 12px; color: #64615c; border-top: 1px solid #e5e2dc; border-bottom: 1px solid #e5e2dc; padding: 10px 0; margin: 14px 0 20px; }
+  .meta { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 12px; color: #505a6b; border-top: 1px solid #dce0e6; border-bottom: 1px solid #dce0e6; padding: 10px 0; margin: 14px 0 20px; }
   .meta div { margin: 3px 0; }
-  h2 { font-size: 15px; margin: 22px 0 8px; border-bottom: 1px solid #e5e2dc; padding-bottom: 4px; }
+  h2 { font-size: 15px; margin: 22px 0 8px; border-bottom: 1px solid #dce0e6; padding-bottom: 4px; }
   p, li { font-size: 14px; }
   ul { padding-left: 18px; }
   li { margin-bottom: 7px; }
   .url { font-family: monospace; font-size: 11px; color: #1b365d; word-break: break-all; }
-  .note { margin-top: 28px; padding-top: 12px; border-top: 1px solid #e5e2dc; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; color: #64615c; }
+  .note { margin-top: 28px; padding-top: 12px; border-top: 1px solid #dce0e6; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; color: #505a6b; }
 </style>
 </head>
 <body>

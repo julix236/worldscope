@@ -54,7 +54,7 @@ export function AcademyEventLawTab({ store }: { store: AcademyStore }) {
     <div className="academy-view">
       <header className="academy-view-head">
         <div>
-          <span className="academy-kicker">ANALYSE PÉDAGOGIQUE · RAPPROCHEMENT THÉMATIQUE UNIQUEMENT</span>
+          <span className="academy-kicker">Rapprochement pédagogique et thématique uniquement</span>
           <h2>Comprendre un événement par le droit</h2>
           <p>
             Sélectionnez une publication du flux d’actualité réel pour structurer les questions de méthode et consulter

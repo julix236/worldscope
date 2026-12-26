@@ -125,18 +125,10 @@ export function AcademyFlashcardsTab({
     setRevealed(false)
   }
 
-  const dueCount = useMemo(
-    () => allCards.filter((card) => isCardDue(data.schedule[card.id])).length,
-    [allCards, data.schedule],
-  )
-
   return (
     <div className="academy-view">
       <header className="academy-view-head">
         <div>
-          <span className="academy-kicker">
-            RÉPÉTITION ESPACÉE · {dueCount} DUE{dueCount > 1 ? 'S' : ''}
-          </span>
           <h2>Flashcards</h2>
           <p>
             Évaluez honnêtement votre rappel : l’algorithme ajuste l’intervalle avant la prochaine échéance et conserve
@@ -308,7 +300,7 @@ export function AcademyFlashcardsTab({
             aria-expanded={revealed}
           >
             <span className="academy-kicker">
-              {revealed ? 'RÉPONSE' : 'QUESTION'} · {currentCard.label}
+              {revealed ? 'Réponse' : 'Question'} · {currentCard.label}
             </span>
             <strong>{revealed ? currentCard.back : currentCard.front}</strong>
             {revealed && currentCard.context && <p>{currentCard.context}</p>}

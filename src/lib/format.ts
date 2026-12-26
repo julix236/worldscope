@@ -45,3 +45,7 @@ export function downloadFile(name: string, content: string, type: string) {
   link.click()
   URL.revokeObjectURL(link.href)
 }
+
+/** Position d'atlas, au degré près : « 46° N, 2° E ». */
+export const formatPosition = (lat: number, lng: number) =>
+  `${Math.abs(Math.round(lat))}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(Math.round(lng))}° ${lng < 0 ? 'O' : 'E'}`

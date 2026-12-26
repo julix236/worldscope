@@ -16,7 +16,7 @@
   cursor: pointer;
 }
 .wt-tabs button[aria-current='page'] {
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--accent);
   color: var(--ink);
 }
 .wt-content {
@@ -93,7 +93,7 @@
   min-height: 28px;
   padding: 3px 9px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 4px;
   background: var(--surface);
   color: var(--ink);
   font: 12px var(--interface-sans);

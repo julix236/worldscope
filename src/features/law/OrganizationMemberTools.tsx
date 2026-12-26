@@ -119,7 +119,6 @@ export function CountryMembershipsTool({
       <div className="org-tool-main">
         <header className="org-tool-hero">
           <div>
-            <span className="org-eyebrow">APPARTENANCES MULTILATÉRALES · ÉTAT VÉRIFIÉ FIN 2026</span>
             <h2>
               {activeCountry.name}{' '}
               {activeCountry.iso3 ? <code className="org-iso-tag">{activeCountry.iso3}</code> : null}
@@ -342,7 +341,6 @@ export function OrganizationCompareTool({
     <div className="org-compare-pane">
       <header className="org-tool-hero">
         <div>
-          <span className="org-eyebrow">ANALYSE CROISÉE DES ADHÉSIONS · GÉOMÉTRIE VARIABLE</span>
           <h2>
             <GitCompare size={20} /> Comparaison de membres entre organisations
           </h2>

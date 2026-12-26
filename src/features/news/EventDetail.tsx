@@ -4,6 +4,7 @@ import type { NewsEvent } from '../../api/types'
 import { formatDateTime, timeAgo } from '../../lib/format'
 import { href, navigate } from '../../lib/router'
 import { useWatch } from '../../lib/watch'
+import { CATEGORY_COLORS, tagStyle } from '../world/worldData'
 import { citation } from './exports'
 import { Badge, EventImage, SaveButton } from './parts'
 import { relatedLaw, similarEvents } from './related'
@@ -83,12 +84,16 @@ export function EventDetail({
 
       <header>
         <p className="nw-meta">
-          <b style={{ color: event.color }}>{event.category}</b>
+          <b className="ws-tag" style={tagStyle(CATEGORY_COLORS[event.category])}>
+            {event.category}
+          </b>
           <span>{event.region}</span>
           {event.placeLabel && (
             <span>
               {event.placeLabel}
-              {event.locationPrecision === 'country' ? ' (position approximative du pays)' : ''}
+              {event.locationPrecision === 'country' && !event.placeLabel.includes('approximatif')
+                ? ' (position approximative du pays)'
+                : ''}
             </span>
           )}
         </p>

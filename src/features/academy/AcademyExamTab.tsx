@@ -149,7 +149,7 @@ export function AcademyExamTab({ store, initialMatter }: { store: AcademyStore; 
     <div className="academy-view">
       <header className="academy-view-head">
         <div>
-          <span className="academy-kicker">ÉVALUATION CHRONOMÉTRÉE · BARÈME UNIVERSITAIRE /20</span>
+          <span className="academy-kicker">Chronométré, noté sur 20</span>
           <h2>Mode examen</h2>
           <p>
             Conditions d’épreuve : aucune correction n’apparaît avant le rendu final. La copie est corrigée
@@ -234,7 +234,6 @@ export function AcademyExamTab({ store, initialMatter }: { store: AcademyStore; 
             <section className="academy-panel">
               <div className="academy-panel-head">
                 <div>
-                  <span className="academy-kicker">HISTORIQUE DES COPIES</span>
                   <h3>Vos examens précédents</h3>
                 </div>
               </div>
@@ -328,7 +327,6 @@ export function AcademyExamTab({ store, initialMatter }: { store: AcademyStore; 
 
           <aside className="academy-exam-sidebar">
             <div className="academy-panel">
-              <span className="academy-kicker">FEUILLE DE COPIE</span>
               <p className="academy-mono-muted">
                 {answeredCount} / {items.length} répondues
               </p>
@@ -384,7 +382,6 @@ export function AcademyExamTab({ store, initialMatter }: { store: AcademyStore; 
         <section className="academy-summary-view">
           <div className="academy-summary-hero">
             <Award size={30} />
-            <span className="academy-kicker">COPIE CORRIGÉE</span>
             <h3>
               {result.scoreOn20} / 20 · {result.mention}
             </h3>

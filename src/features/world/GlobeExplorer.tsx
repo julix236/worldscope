@@ -332,7 +332,7 @@ export const GlobeExplorer = memo(function GlobeExplorer({
           lat: cp.lat,
           lng: cp.lng,
           text: cp.shortName,
-          color: '#1b365d',
+          color: '#ffffff',
           size: 0.44,
           dotRadius: 0.28,
           altitude: 0.018,
@@ -349,7 +349,7 @@ export const GlobeExplorer = memo(function GlobeExplorer({
           lat: cluster.lat,
           lng: cluster.lng,
           text: String(cluster.count),
-          color: '#141413',
+          color: '#ffffff',
           size: 0.34,
           dotRadius: 0,
           altitude: 0.02 + Math.min(0.018, cluster.sourceCount * 0.003),
@@ -398,9 +398,9 @@ export const GlobeExplorer = memo(function GlobeExplorer({
     (raw: object) => {
       const feature = raw as GeoFeature
       const iso3 = resolveIso3(feature.properties)
-      if (iso3 && selectedIso3 && iso3 === selectedIso3.toUpperCase()) return 'rgba(27, 54, 93, 0.56)'
+      if (iso3 && selectedIso3 && iso3 === selectedIso3.toUpperCase()) return 'rgba(64, 144, 255, 0.62)'
       if (iso3 && hoveredIso3 && iso3 === hoveredIso3) return 'rgba(58, 125, 140, 0.36)'
-      if (iso3 && layers.watched && watchedIso3.has(iso3)) return 'rgba(63, 106, 88, 0.44)'
+      if (iso3 && layers.watched && watchedIso3.has(iso3)) return 'rgba(72, 190, 128, 0.46)'
       if (iso3 && layers.choropleth) {
         const count = countryCounts.get(iso3) ?? 0
         const fill = choroplethColor(count, maxCountryCount, 'globe')
@@ -414,8 +414,8 @@ export const GlobeExplorer = memo(function GlobeExplorer({
   const pathColor = useCallback(
     (raw: object) => {
       const path = raw as BoundaryPath
-      if (selectedIso3 && path.iso3 === selectedIso3.toUpperCase()) return '#1b365d'
-      if (layers.watched && path.iso3 && watchedIso3.has(path.iso3)) return '#2f6a52'
+      if (selectedIso3 && path.iso3 === selectedIso3.toUpperCase()) return '#ffffff'
+      if (layers.watched && path.iso3 && watchedIso3.has(path.iso3)) return '#8ff0bc'
       return 'rgba(28, 28, 26, 0.52)'
     },
     [selectedIso3, layers.watched, watchedIso3],

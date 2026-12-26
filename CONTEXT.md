@@ -62,25 +62,18 @@ Navigation : **World Monitor**, **International Law**, **Academy** et **Système
 
 ## 3. Direction artistique et système UI/CSS
 
-L'interface adopte une esthétique **« Revue d'analyse / Think Tank éditorial »** (inspiration *Foreign Affairs* / *Le Grand Continent*), claire, calme et structurée par des filets fins de `1px` — sans thème sombre, néons décoratifs, glassmorphism ni ombres lourdes.
+L'interface est un **poste de veille** : base neutre froide, surfaces blanches, barre latérale bleu nuit, filets fins de `1px`, un seul accent. La couleur n'apparaît que lorsqu'elle porte une information (catégorie, gravité, recoupement, densité par pays). Pas d'ornement, pas d'ombres lourdes ; le globe 3D reste une vue satellite réaliste sur fond étoilé.
 
 ### Variables principales (`src/EditorialShell.css`)
-- **Fond principal (papier ivoire)** : `--paper: #f8f7f4`
-- **Surfaces (sidebars, cartes, panneaux)** : `--surface: #fff`
-- **Bordures / filets 1px** : `--line: #e5e2dc`
-- **Texte principal (encre)** : `--ink: #141413`
-- **Texte secondaire (ardoise)** : `--secondary: #64615c`
-- **Accents cartographiques** :
-  - Sécurité / Conflits : `--safety: #c83e37`
-  - Droit : `--law: #1b365d`
-  - Humanitaire : `--humanitarian: #d9822b`
-  - Environnement / Territoires : `--environment: #3a7d8c`
-  - Neutre : `--neutral: #787570`
-- **Focus clavier** : `--focus: #356e85`
-- **Typographie** :
-  - Titres éditoriaux & wordmark : `--editorial-serif` (`Newsreader`, `Source Serif 4`, Georgia, serif)
-  - Navigation & corps de texte : `--interface-sans` (`IBM Plex Sans`, Inter, DM Sans, sans-serif)
-  - Chiffres, compteurs, dates & raccourcis : `--data-mono` (`IBM Plex Mono`, JetBrains Mono, monospace)
+- **Fond** : `--paper: #f4f5f7` ; **surfaces** : `--surface: #fff` ; **filets** : `--line: #dce0e6`
+- **Texte** : `--ink: #101828`, secondaire `--secondary: #505a6b`
+- **Navigation** : `--nav: #101a29`
+- **Accent unique** (actions, sélection, liens) : `--accent: #14539c`, `--accent-soft: #eaf1f9`, `--accent-line: #b9cde6`
+- **Sens** : `--safety: #b3261e`, `--humanitarian: #a85d0c`, `--environment: #23707f`, `--neutral: #737c8c`, pays suivi `--country: #27704a`
+- **Catégories d'événements** : `CATEGORY_COLORS` dans `src/features/world/worldData.ts`, affichées par `.ws-tag` (carré de couleur et libellé)
+- **Focus clavier** : `--focus: #2b7de0`
+- **Typographie** : IBM Plex Sans seule, hébergée dans `public/fonts/` (licence OFL), chiffres tabulaires
+- **En-têtes de page** : titre de 20 px sur surface blanche, commun à toutes les pages (fin de `EditorialShell.css`)
 
 ### Mise en page
 - Grand écran :
@@ -111,7 +104,7 @@ Les scripts, variables d'environnement et endpoints sont décrits dans le [READM
 ├── vite.config.ts            # Branche l'API sur Vite (dev et preview)
 ├── Dockerfile
 ├── .github/workflows/ci.yml
-├── public/                   # Manifeste, service worker, icônes, geo/ (frontières et textures)
+├── public/                   # Manifeste, service worker, icônes, fonts/, geo/ (frontières, textures, ciel)
 ├── server/
 │   ├── index.ts              # Serveur de production (statique + API)
 │   ├── api.ts                # Routes, limitation de débit, compression, ETag
@@ -148,9 +141,9 @@ Les scripts, variables d'environnement et endpoints sont décrits dans le [READM
 | Wikipédia (résumés en français) | Présentation du pays | Serveur |
 | HCR (statistiques) | Réfugiés, demandeurs d'asile, déplacés internes | Serveur |
 | Frankfurter | Taux de change | Serveur |
-| Natural Earth et textures du globe | Frontières et fond 3D | Fichiers locaux (`public/geo/`) |
+| Natural Earth, textures du globe, ciel étoilé | Frontières et fond 3D | Fichiers locaux (`public/geo/`) |
 | Tuiles CARTO / OpenStreetMap | Fond de la carte 2D | Navigateur |
-| Google Fonts | Typographie | Navigateur |
+| IBM Plex Sans | Typographie | Fichiers locaux (`public/fonts/`) |
 | Textes, organisations, contenus Academy, passages maritimes | Corpus curé avec liens officiels | Données locales (`src/features/`) |
 
 Les images d'articles sont chargées par le navigateur depuis les sites des éditeurs.
